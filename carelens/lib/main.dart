@@ -1462,7 +1462,45 @@ class CareLensApp extends StatelessWidget {
         scaffoldBackgroundColor: backgroundColor,
         useMaterial3: true,
       ),
+      builder: (context, child) => PhoneFrame(child: child ?? const SizedBox()),
       home: HomeShell(urlLauncher: urlLauncher),
+    );
+  }
+}
+
+/// Shows the app at phone width in the middle of a wide window.
+///
+/// On a narrow window (a real phone) the app fills the screen as usual.
+class PhoneFrame extends StatelessWidget {
+  const PhoneFrame({super.key, required this.child});
+
+  static const double phoneWidth = 420;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (width <= phoneWidth + 40) return child;
+    return ColoredBox(
+      color: const Color(0xFFE3E7EA),
+      child: Center(
+        child: Container(
+          width: phoneWidth,
+          margin: const EdgeInsets.symmetric(vertical: 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: const Color(0xFF263238), width: 6),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            removeBottom: true,
+            child: child,
+          ),
+        ),
+      ),
     );
   }
 }
