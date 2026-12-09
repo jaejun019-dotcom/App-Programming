@@ -844,6 +844,566 @@ const List<CatalogCategory> catalogCategories = [
       ),
     ],
   ),
+  CatalogCategory(
+    name: '비타민 C',
+    group: '영양제',
+    products: [
+      CatalogProduct(
+        brand: '포레스타',
+        name: '고함량 비타민C 1000mg 120정',
+        offers: [ShopOffer('올리브영', 25800), ShopOffer('아이허브', 23700)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '리포좀 비타민C 60캡슐',
+        offers: [ShopOffer('올리브영', 18700), ShopOffer('쿠팡', 20000), ShopOffer('아이허브', 20800)],
+      ),
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '저산성 비타민C 90정',
+        offers: [ShopOffer('올리브영', 24900), ShopOffer('쿠팡', 21100, originalPrice: 23600), ShopOffer('아이허브', 22000)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '비타민C 아연 복합 60정',
+        offers: [ShopOffer('올리브영', 16300), ShopOffer('쿠팡', 16800)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '츄어블 비타민C 100정',
+        offers: [ShopOffer('올리브영', 23500), ShopOffer('쿠팡', 26500), ShopOffer('아이허브', 24700, originalPrice: 27000)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '비타민C 로즈힙 90정',
+        offers: [ShopOffer('아이허브', 19400)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '분말 비타민C 스틱 30포',
+        offers: [ShopOffer('올리브영', 22000), ShopOffer('쿠팡', 24300), ShopOffer('아이허브', 25500)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '에스터 C 90캡슐',
+        offers: [ShopOffer('올리브영', 22500, originalPrice: 25600), ShopOffer('쿠팡', 20900, originalPrice: 23800), ShopOffer('아이허브', 24800)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '비타민C 비오틴 60정',
+        offers: [ShopOffer('올리브영', 21100), ShopOffer('쿠팡', 21300)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '데일리 비타민C 200정',
+        offers: [ShopOffer('쿠팡', 22800), ShopOffer('아이허브', 25800)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '루테인',
+    group: '영양제',
+    products: [
+      CatalogProduct(
+        brand: '리노바',
+        name: '루테인 지아잔틴 30캡슐',
+        offers: [ShopOffer('쿠팡', 38400), ShopOffer('아이허브', 36600, originalPrice: 41700)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '눈건강 루테인 20mg 60캡슐',
+        offers: [ShopOffer('올리브영', 26900), ShopOffer('쿠팡', 27200, originalPrice: 29600), ShopOffer('아이허브', 24500)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '아스타잔틴 루테인 60캡슐',
+        offers: [ShopOffer('올리브영', 24000), ShopOffer('아이허브', 25600)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '빌베리 루테인 90정',
+        offers: [ShopOffer('올리브영', 40300), ShopOffer('쿠팡', 34900), ShopOffer('아이허브', 40700)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '마리골드 루테인 120캡슐',
+        offers: [ShopOffer('쿠팡', 23800), ShopOffer('아이허브', 24800)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '어린이 아이케어 젤리',
+        offers: [ShopOffer('올리브영', 36000)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '루테인 오메가 듀얼 60캡슐',
+        offers: [ShopOffer('아이허브', 28100)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '블루라이트 케어 60캡슐',
+        offers: [ShopOffer('올리브영', 28200), ShopOffer('쿠팡', 29500, originalPrice: 33300), ShopOffer('아이허브', 30000, originalPrice: 33700)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '저용량 루테인 90캡슐',
+        offers: [ShopOffer('아이허브', 30500)],
+      ),
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '고함량 루테인 180캡슐',
+        offers: [ShopOffer('올리브영', 29400), ShopOffer('쿠팡', 33100, originalPrice: 37200), ShopOffer('아이허브', 29200, originalPrice: 32600)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '콜라겐',
+    group: '영양제',
+    products: [
+      CatalogProduct(
+        brand: '포레스타',
+        name: '저분자 콜라겐 펩타이드 30포',
+        offers: [ShopOffer('올리브영', 24000), ShopOffer('쿠팡', 25600, originalPrice: 27900), ShopOffer('아이허브', 24300)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '어류 콜라겐 스틱 30포',
+        offers: [ShopOffer('올리브영', 27700), ShopOffer('쿠팡', 26300), ShopOffer('아이허브', 26900)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '콜라겐 비타민C 분말',
+        offers: [ShopOffer('쿠팡', 40200)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '먹는 콜라겐 젤리 14포',
+        offers: [ShopOffer('올리브영', 34300, originalPrice: 37700), ShopOffer('쿠팡', 32500)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '엘라스틴 콜라겐 60정',
+        offers: [ShopOffer('올리브영', 24900), ShopOffer('쿠팡', 25000, originalPrice: 28100)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '콜라겐 히알루론산 90정',
+        offers: [ShopOffer('올리브영', 26200, originalPrice: 28400), ShopOffer('쿠팡', 26700)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '석류 콜라겐 샷 10병',
+        offers: [ShopOffer('올리브영', 24800, originalPrice: 27700), ShopOffer('쿠팡', 27900), ShopOffer('아이허브', 24900)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '콜라겐 이너뷰티 60캡슐',
+        offers: [ShopOffer('쿠팡', 26300)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '저분자 피쉬콜라겐 200g',
+        offers: [ShopOffer('쿠팡', 32000), ShopOffer('아이허브', 30900)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '콜라겐 비오틴 120정',
+        offers: [ShopOffer('쿠팡', 29200), ShopOffer('아이허브', 25200)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '밀크씨슬',
+    group: '영양제',
+    products: [
+      CatalogProduct(
+        brand: '모노리아',
+        name: '실리마린 밀크씨슬 60정',
+        offers: [ShopOffer('올리브영', 23900, originalPrice: 26800), ShopOffer('쿠팡', 21400, originalPrice: 23600), ShopOffer('아이허브', 23600)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '밀크씨슬 간케어 90캡슐',
+        offers: [ShopOffer('올리브영', 20100), ShopOffer('쿠팡', 21200), ShopOffer('아이허브', 19400, originalPrice: 21900)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '고함량 밀크씨슬 120정',
+        offers: [ShopOffer('올리브영', 15800), ShopOffer('쿠팡', 17100), ShopOffer('아이허브', 16200)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '밀크씨슬 아티초크 60정',
+        offers: [ShopOffer('올리브영', 26600), ShopOffer('아이허브', 23600)],
+      ),
+      CatalogProduct(
+        brand: '모노리아',
+        name: '간건강 밀크씨슬 30포',
+        offers: [ShopOffer('아이허브', 28500, originalPrice: 30800)],
+      ),
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '밀크씨슬 비타민B 90정',
+        offers: [ShopOffer('올리브영', 28300), ShopOffer('쿠팡', 28900, originalPrice: 31900), ShopOffer('아이허브', 30500)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '실리마린 150mg 180캡슐',
+        offers: [ShopOffer('올리브영', 22700), ShopOffer('쿠팡', 26100), ShopOffer('아이허브', 25600)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '데일리 간케어 60정',
+        offers: [ShopOffer('올리브영', 20600, originalPrice: 23300), ShopOffer('쿠팡', 21500, originalPrice: 23500)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '밀크씨슬 울금 90정',
+        offers: [ShopOffer('올리브영', 29200), ShopOffer('아이허브', 29900)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '밀크씨슬 분말 스틱',
+        offers: [ShopOffer('올리브영', 25200, originalPrice: 27200), ShopOffer('쿠팡', 26400), ShopOffer('아이허브', 24400, originalPrice: 27200)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '칼슘',
+    group: '영양제',
+    products: [
+      CatalogProduct(
+        brand: '모노리아',
+        name: '칼슘 마그네슘 비타민D 120정',
+        offers: [ShopOffer('올리브영', 27600), ShopOffer('쿠팡', 27700)],
+      ),
+      CatalogProduct(
+        brand: '모노리아',
+        name: '해조칼슘 90정',
+        offers: [ShopOffer('올리브영', 15700, originalPrice: 17000), ShopOffer('쿠팡', 17300), ShopOffer('아이허브', 17600)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '뼈튼튼 칼슘 60정',
+        offers: [ShopOffer('올리브영', 20500, originalPrice: 22200), ShopOffer('쿠팡', 19500, originalPrice: 22200)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '어린이 칼슘 츄어블',
+        offers: [ShopOffer('올리브영', 18600, originalPrice: 20700), ShopOffer('쿠팡', 18300), ShopOffer('아이허브', 17200)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '칼슘 K2 90캡슐',
+        offers: [ShopOffer('올리브영', 25600, originalPrice: 28800)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '고함량 칼슘 180정',
+        offers: [ShopOffer('쿠팡', 18100), ShopOffer('아이허브', 16900, originalPrice: 18400)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '액상 칼슘 30포',
+        offers: [ShopOffer('쿠팡', 23100), ShopOffer('아이허브', 24100, originalPrice: 26700)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '칼슘 아연 60정',
+        offers: [ShopOffer('쿠팡', 15900, originalPrice: 18100), ShopOffer('아이허브', 16300)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '데일리 칼슘 100정',
+        offers: [ShopOffer('올리브영', 19200, originalPrice: 21300), ShopOffer('쿠팡', 20200, originalPrice: 22800)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '식물성 칼슘 120캡슐',
+        offers: [ShopOffer('올리브영', 27600), ShopOffer('쿠팡', 26800)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '클렌징',
+    group: '화장품',
+    products: [
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '저자극 클렌징 폼 150ml',
+        offers: [ShopOffer('올리브영', 22400, originalPrice: 25000), ShopOffer('쿠팡', 20600, originalPrice: 23100), ShopOffer('아이허브', 21200)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '약산성 클렌징 젤 200ml',
+        offers: [ShopOffer('올리브영', 19900), ShopOffer('쿠팡', 21000, originalPrice: 23800), ShopOffer('아이허브', 20500)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '딥 클렌징 오일 200ml',
+        offers: [ShopOffer('올리브영', 15200, originalPrice: 16700), ShopOffer('아이허브', 15800)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '클렌징 밤 100ml',
+        offers: [ShopOffer('쿠팡', 10700), ShopOffer('아이허브', 11000, originalPrice: 11900)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '클렌징 워터 500ml',
+        offers: [ShopOffer('올리브영', 16900, originalPrice: 19300)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '모공 클렌징 폼 120ml',
+        offers: [ShopOffer('쿠팡', 13800), ShopOffer('아이허브', 13500, originalPrice: 15100)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '마일드 클렌징 밀크 200ml',
+        offers: [ShopOffer('쿠팡', 19200)],
+      ),
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '립앤아이 리무버 100ml',
+        offers: [ShopOffer('쿠팡', 13900), ShopOffer('아이허브', 14600)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '효소 클렌징 파우더 70g',
+        offers: [ShopOffer('올리브영', 22400), ShopOffer('쿠팡', 20600), ShopOffer('아이허브', 20100, originalPrice: 22400)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '진정 클렌징 폼 180ml',
+        offers: [ShopOffer('쿠팡', 19200), ShopOffer('아이허브', 16300, originalPrice: 18000)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '마스크팩',
+    group: '화장품',
+    products: [
+      CatalogProduct(
+        brand: '하이엘',
+        name: '수분 마스크팩 10매',
+        offers: [ShopOffer('올리브영', 12300), ShopOffer('아이허브', 12800)],
+      ),
+      CatalogProduct(
+        brand: '모노리아',
+        name: '진정 시트 마스크 5매',
+        offers: [ShopOffer('쿠팡', 11100, originalPrice: 12400), ShopOffer('아이허브', 11000, originalPrice: 11900)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '히알루론산 마스크 10매',
+        offers: [ShopOffer('아이허브', 12900, originalPrice: 14600)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '모공 케어 마스크 5매',
+        offers: [ShopOffer('쿠팡', 6900), ShopOffer('아이허브', 7700)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '탄력 마스크팩 5매',
+        offers: [ShopOffer('올리브영', 7800), ShopOffer('쿠팡', 8000), ShopOffer('아이허브', 7500, originalPrice: 8400)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '콜라겐 마스크 10매',
+        offers: [ShopOffer('올리브영', 9700), ShopOffer('쿠팡', 9700, originalPrice: 10400), ShopOffer('아이허브', 9100)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '블레미시 진정 마스크 10매',
+        offers: [ShopOffer('올리브영', 12300, originalPrice: 14100), ShopOffer('쿠팡', 12400, originalPrice: 14200), ShopOffer('아이허브', 12900)],
+      ),
+      CatalogProduct(
+        brand: '모노리아',
+        name: '브라이트닝 마스크 5매',
+        offers: [ShopOffer('쿠팡', 14000), ShopOffer('아이허브', 14800, originalPrice: 16100)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '워시오프 팩 100ml',
+        offers: [ShopOffer('올리브영', 6800), ShopOffer('아이허브', 7700)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '슬리핑 마스크 80ml',
+        offers: [ShopOffer('아이허브', 14600)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '앰플',
+    group: '화장품',
+    products: [
+      CatalogProduct(
+        brand: '아델핀',
+        name: '비타민 앰플 30ml',
+        offers: [ShopOffer('쿠팡', 23300), ShopOffer('아이허브', 22400)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '히알루론산 세럼 50ml',
+        offers: [ShopOffer('올리브영', 28800)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '나이아신아마이드 앰플 30ml',
+        offers: [ShopOffer('올리브영', 32200), ShopOffer('쿠팡', 35100), ShopOffer('아이허브', 36800)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '레티놀 세럼 30ml',
+        offers: [ShopOffer('올리브영', 25100), ShopOffer('아이허브', 27500)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '시카 진정 앰플 50ml',
+        offers: [ShopOffer('올리브영', 17900, originalPrice: 19800), ShopOffer('쿠팡', 17400), ShopOffer('아이허브', 16900, originalPrice: 19400)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '펩타이드 세럼 30ml',
+        offers: [ShopOffer('올리브영', 21500, originalPrice: 24500), ShopOffer('쿠팡', 22300), ShopOffer('아이허브', 21600)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '캐비어 에센스 앰플 30ml',
+        offers: [ShopOffer('쿠팡', 19300, originalPrice: 20900)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '트러블 케어 세럼 40ml',
+        offers: [ShopOffer('올리브영', 24100), ShopOffer('쿠팡', 25500), ShopOffer('아이허브', 24500)],
+      ),
+      CatalogProduct(
+        brand: '모노리아',
+        name: '수분 부스팅 세럼 50ml',
+        offers: [ShopOffer('올리브영', 24000, originalPrice: 26800), ShopOffer('쿠팡', 22700)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '브라이트닝 앰플 30ml',
+        offers: [ShopOffer('아이허브', 18500, originalPrice: 20100)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '립케어',
+    group: '화장품',
+    products: [
+      CatalogProduct(
+        brand: '벨루아',
+        name: '촉촉 립밤 4g',
+        offers: [ShopOffer('올리브영', 6200, originalPrice: 6800), ShopOffer('쿠팡', 5800, originalPrice: 6600), ShopOffer('아이허브', 5400)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '틴티드 립밤 3.5g',
+        offers: [ShopOffer('쿠팡', 8800)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '립 슬리핑 마스크 20g',
+        offers: [ShopOffer('올리브영', 11100, originalPrice: 12000), ShopOffer('쿠팡', 10500, originalPrice: 11300), ShopOffer('아이허브', 10500, originalPrice: 12000)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '무향 립밤 10g',
+        offers: [ShopOffer('올리브영', 11700, originalPrice: 12900), ShopOffer('쿠팡', 10700, originalPrice: 11800), ShopOffer('아이허브', 11700)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: 'SPF 립 프로텍터 4g',
+        offers: [ShopOffer('올리브영', 6400), ShopOffer('아이허브', 6600)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '립 에센스 7ml',
+        offers: [ShopOffer('올리브영', 6400), ShopOffer('쿠팡', 6200), ShopOffer('아이허브', 5800)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '꿀 립 스크럽 12g',
+        offers: [ShopOffer('올리브영', 8900), ShopOffer('쿠팡', 8800)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '글로우 립 오일 5ml',
+        offers: [ShopOffer('올리브영', 11100), ShopOffer('쿠팡', 10400), ShopOffer('아이허브', 10500, originalPrice: 11800)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '딥 모이스처 립밤 3.2g',
+        offers: [ShopOffer('올리브영', 12300), ShopOffer('쿠팡', 13200)],
+      ),
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '저자극 립 세럼 8ml',
+        offers: [ShopOffer('올리브영', 5500), ShopOffer('쿠팡', 5600), ShopOffer('아이허브', 5500)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '바디로션',
+    group: '화장품',
+    products: [
+      CatalogProduct(
+        brand: '노바리프',
+        name: '수분 바디로션 400ml',
+        offers: [ShopOffer('올리브영', 17200), ShopOffer('쿠팡', 18300, originalPrice: 20200), ShopOffer('아이허브', 17800)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '시어버터 바디크림 300ml',
+        offers: [ShopOffer('쿠팡', 18000), ShopOffer('아이허브', 15700)],
+      ),
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '약산성 바디워시 500ml',
+        offers: [ShopOffer('쿠팡', 21200), ShopOffer('아이허브', 21600)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '바디 오일 150ml',
+        offers: [ShopOffer('올리브영', 16000)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '보디 에센스 250ml',
+        offers: [ShopOffer('쿠팡', 23100), ShopOffer('아이허브', 22000)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '핸드크림 50ml 3입',
+        offers: [ShopOffer('올리브영', 11300, originalPrice: 12300), ShopOffer('쿠팡', 10900)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '각질 케어 바디 스크럽',
+        offers: [ShopOffer('올리브영', 19600), ShopOffer('쿠팡', 18900), ShopOffer('아이허브', 20000, originalPrice: 22500)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '진정 바디 젤 300ml',
+        offers: [ShopOffer('올리브영', 20900, originalPrice: 23300), ShopOffer('쿠팡', 20300), ShopOffer('아이허브', 20300)],
+      ),
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '퍼퓸 바디미스트 100ml',
+        offers: [ShopOffer('올리브영', 23700, originalPrice: 25900), ShopOffer('쿠팡', 21000), ShopOffer('아이허브', 22200)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '건성용 바디밤 200ml',
+        offers: [ShopOffer('올리브영', 19500, originalPrice: 21600), ShopOffer('쿠팡', 17800, originalPrice: 19800), ShopOffer('아이허브', 19200, originalPrice: 21000)],
+      ),
+    ],
+  ),
 ];
 
 /// Bottom-tab shell with the catalog home and the profile of my products.
@@ -918,10 +1478,22 @@ class _CatalogHomePageState extends State<CatalogHomePage> {
             ),
           ),
           child: Ink(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             decoration: cardDecoration(),
             child: Row(
               children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: SizedBox(
+                    width: 64,
+                    height: 64,
+                    child: ProductArt(
+                      kind: artKindFor(category.name, category.group),
+                      tint: artTintFor(category.name, category.group),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -961,7 +1533,7 @@ class _CatalogHomePageState extends State<CatalogHomePage> {
     ];
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: tealColor,
+        backgroundColor: groupColor(_group),
         foregroundColor: Colors.white,
         title: const Row(
           children: [
@@ -1045,32 +1617,246 @@ class SiteBadge extends StatelessWidget {
   }
 }
 
-/// Square product photo, or a drawn placeholder when there is no photo.
-class CatalogPhoto extends StatelessWidget {
-  const CatalogPhoto({super.key, required this.product, required this.group});
+/// What kind of container is drawn for a category.
+enum ArtKind {
+  pillBottle,
+  capsules,
+  softgel,
+  sachet,
+  tonerBottle,
+  dropper,
+  jar,
+  tube,
+  pump,
+  lip,
+}
 
-  final CatalogProduct product;
-  final String group;
+const Map<String, ArtKind> categoryArt = {
+  '오메가3': ArtKind.softgel,
+  '마그네슘': ArtKind.pillBottle,
+  '유산균': ArtKind.capsules,
+  '비타민D': ArtKind.softgel,
+  '멀티비타민': ArtKind.pillBottle,
+  '비타민 C': ArtKind.capsules,
+  '루테인': ArtKind.softgel,
+  '콜라겐': ArtKind.sachet,
+  '밀크씨슬': ArtKind.pillBottle,
+  '칼슘': ArtKind.capsules,
+  '토너': ArtKind.tonerBottle,
+  '에센스': ArtKind.dropper,
+  '크림': ArtKind.jar,
+  '선크림': ArtKind.tube,
+  '클렌징': ArtKind.pump,
+  '마스크팩': ArtKind.sachet,
+  '앰플': ArtKind.dropper,
+  '립케어': ArtKind.lip,
+  '바디로션': ArtKind.pump,
+};
 
-  Widget _buildPlaceholder() {
-    final isSupplement = group == '영양제';
-    return Container(
+const List<Color> supplementTints = [
+  Color(0xFF0F766E),
+  Color(0xFFE0A030),
+  Color(0xFF3B7DD8),
+  Color(0xFF4CA06A),
+  Color(0xFF8E63CE),
+];
+
+const List<Color> cosmeticTints = [
+  Color(0xFFE5708A),
+  Color(0xFFEE9A6E),
+  Color(0xFFA98FD8),
+  Color(0xFF5FAFD6),
+  Color(0xFF6FC4A0),
+];
+
+/// Accent color of a group (영양제 / 화장품).
+Color groupColor(String group) =>
+    group == '화장품' ? const Color(0xFFD9627A) : tealColor;
+
+ArtKind artKindFor(String? category, String group) =>
+    categoryArt[category] ??
+    (group == '화장품' ? ArtKind.jar : ArtKind.pillBottle);
+
+Color artTintFor(String seedText, String group) {
+  final seed = seedText.codeUnits.fold<int>(0, (sum, unit) => sum + unit);
+  final tints = group == '화장품' ? cosmeticTints : supplementTints;
+  return tints[seed % tints.length];
+}
+
+/// A drawn picture of a supplement bottle, capsule, cosmetic bottle and so on.
+class ProductArt extends StatelessWidget {
+  const ProductArt({super.key, required this.kind, required this.tint});
+
+  final ArtKind kind;
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: isSupplement
-              ? const [Color(0xFFDDF1EE), Color(0xFFB9E3DC)]
-              : const [Color(0xFFFBE3DF), Color(0xFFF6C9C1)],
+          colors: [
+            Color.lerp(tint, Colors.white, 0.9)!,
+            Color.lerp(tint, Colors.white, 0.72)!,
+          ],
         ),
       ),
-      child: Center(
-        child: Icon(
-          isSupplement ? Icons.medication_outlined : Icons.spa_outlined,
-          size: 40,
-          color: isSupplement ? tealColor : redColor,
-        ),
+      child: CustomPaint(
+        painter: _ArtPainter(kind, tint),
+        size: Size.infinite,
       ),
+    );
+  }
+}
+
+class _ArtPainter extends CustomPainter {
+  _ArtPainter(this.kind, this.tint);
+
+  final ArtKind kind;
+  final Color tint;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final dark = Color.lerp(tint, Colors.black, 0.28)!;
+    final light = Color.lerp(tint, Colors.white, 0.55)!;
+    Paint fill(Color color) => Paint()..color = color;
+    double x(double v) => v * w;
+    double y(double v) => v * h;
+    RRect box(double l, double t, double r, double b, [double radius = 0.03]) =>
+        RRect.fromLTRBR(x(l), y(t), x(r), y(b), Radius.circular(radius * w));
+
+    canvas.drawOval(
+      Rect.fromLTRB(x(0.22), y(0.83), x(0.78), y(0.93)),
+      fill(Colors.black12),
+    );
+
+    switch (kind) {
+      case ArtKind.pillBottle:
+        canvas.drawRRect(box(0.3, 0.3, 0.7, 0.86, 0.06), fill(tint));
+        canvas.drawRRect(box(0.33, 0.15, 0.67, 0.31), fill(dark));
+        canvas.drawRRect(box(0.3, 0.5, 0.7, 0.72, 0), fill(Colors.white));
+        canvas.drawRRect(box(0.36, 0.57, 0.64, 0.61, 0.01), fill(tint));
+        canvas.drawRRect(box(0.36, 0.64, 0.56, 0.67, 0.01), fill(light));
+        canvas.drawRRect(box(0.34, 0.34, 0.38, 0.8, 0.02), fill(light));
+      case ArtKind.capsules:
+        canvas.save();
+        canvas.translate(x(0.5), y(0.46));
+        canvas.rotate(-0.6);
+        canvas.drawRRect(
+          RRect.fromLTRBR(-0.3 * w, -0.1 * w, 0, 0.1 * w, Radius.circular(0.1 * w)),
+          fill(tint),
+        );
+        canvas.drawRRect(
+          RRect.fromLTRBR(0, -0.1 * w, 0.3 * w, 0.1 * w, Radius.circular(0.1 * w)),
+          fill(Colors.white),
+        );
+        canvas.restore();
+        canvas.drawCircle(Offset(x(0.3), y(0.76)), x(0.09), fill(light));
+        canvas.drawCircle(Offset(x(0.72), y(0.74)), x(0.08), fill(dark));
+        canvas.drawCircle(Offset(x(0.3), y(0.76)), x(0.03), fill(Colors.white));
+      case ArtKind.softgel:
+        void gel(double cx, double cy, double angle, Color color) {
+          canvas.save();
+          canvas.translate(x(cx), y(cy));
+          canvas.rotate(angle);
+          canvas.drawOval(
+            Rect.fromCenter(center: Offset.zero, width: 0.34 * w, height: 0.2 * w),
+            fill(color),
+          );
+          canvas.drawOval(
+            Rect.fromCenter(
+              center: Offset(-0.06 * w, -0.04 * w),
+              width: 0.12 * w,
+              height: 0.05 * w,
+            ),
+            fill(Colors.white54),
+          );
+          canvas.restore();
+        }
+        gel(0.4, 0.62, -0.4, tint);
+        gel(0.62, 0.42, 0.5, light);
+        gel(0.66, 0.7, 0.1, dark);
+      case ArtKind.sachet:
+        canvas.drawRRect(box(0.28, 0.16, 0.72, 0.84, 0.03), fill(tint));
+        canvas.drawRRect(box(0.28, 0.16, 0.72, 0.23, 0.01), fill(dark));
+        canvas.drawRRect(box(0.28, 0.77, 0.72, 0.84, 0.01), fill(dark));
+        canvas.drawCircle(Offset(x(0.5), y(0.5)), x(0.12), fill(Colors.white));
+        canvas.drawCircle(Offset(x(0.5), y(0.5)), x(0.05), fill(light));
+      case ArtKind.tonerBottle:
+        canvas.drawRRect(box(0.42, 0.2, 0.58, 0.36, 0.01), fill(dark));
+        canvas.drawRRect(box(0.38, 0.1, 0.62, 0.22), fill(dark));
+        canvas.drawRRect(box(0.3, 0.34, 0.7, 0.86, 0.08), fill(light));
+        canvas.drawRRect(box(0.3, 0.52, 0.7, 0.86, 0.08), fill(tint));
+        canvas.drawRRect(box(0.34, 0.6, 0.66, 0.76, 0.01), fill(Colors.white));
+        canvas.drawRRect(box(0.38, 0.66, 0.62, 0.7, 0.01), fill(tint));
+      case ArtKind.dropper:
+        canvas.drawRRect(box(0.44, 0.1, 0.56, 0.34, 0.06), fill(dark));
+        canvas.drawRRect(box(0.38, 0.32, 0.62, 0.43, 0.02), fill(dark));
+        canvas.drawRRect(box(0.32, 0.42, 0.68, 0.86, 0.08), fill(tint));
+        canvas.drawRRect(box(0.36, 0.56, 0.64, 0.74, 0.01), fill(Colors.white));
+        canvas.drawRRect(box(0.4, 0.62, 0.6, 0.66, 0.01), fill(tint));
+        canvas.drawRRect(box(0.35, 0.46, 0.39, 0.82, 0.02), fill(light));
+      case ArtKind.jar:
+        canvas.drawRRect(box(0.2, 0.38, 0.8, 0.54, 0.05), fill(dark));
+        canvas.drawRRect(box(0.22, 0.52, 0.78, 0.86, 0.08), fill(light));
+        canvas.drawRRect(box(0.3, 0.6, 0.7, 0.76, 0.01), fill(Colors.white));
+        canvas.drawRRect(box(0.36, 0.66, 0.64, 0.7, 0.01), fill(tint));
+        canvas.drawRRect(box(0.24, 0.42, 0.3, 0.5, 0.01), fill(light));
+      case ArtKind.tube:
+        canvas.drawRRect(box(0.34, 0.08, 0.66, 0.2, 0.01), fill(dark));
+        canvas.drawRRect(box(0.34, 0.16, 0.66, 0.76, 0.04), fill(tint));
+        canvas.drawRRect(box(0.38, 0.74, 0.62, 0.88, 0.03), fill(dark));
+        canvas.drawCircle(Offset(x(0.5), y(0.44)), x(0.09), fill(Colors.white));
+        canvas.drawCircle(Offset(x(0.5), y(0.44)), x(0.04), fill(light));
+        canvas.drawRRect(box(0.37, 0.22, 0.4, 0.68, 0.02), fill(light));
+      case ArtKind.pump:
+        canvas.drawRRect(box(0.4, 0.1, 0.68, 0.2, 0.03), fill(dark));
+        canvas.drawRRect(box(0.47, 0.18, 0.53, 0.36, 0.01), fill(dark));
+        canvas.drawRRect(box(0.4, 0.34, 0.6, 0.44, 0.02), fill(dark));
+        canvas.drawRRect(box(0.3, 0.42, 0.7, 0.86, 0.07), fill(tint));
+        canvas.drawRRect(box(0.34, 0.54, 0.66, 0.74, 0.01), fill(Colors.white));
+        canvas.drawRRect(box(0.4, 0.62, 0.6, 0.66, 0.01), fill(tint));
+        canvas.drawRRect(box(0.33, 0.46, 0.37, 0.82, 0.02), fill(light));
+      case ArtKind.lip:
+        final stick = Path()
+          ..moveTo(x(0.4), y(0.48))
+          ..lineTo(x(0.4), y(0.3))
+          ..lineTo(x(0.6), y(0.2))
+          ..lineTo(x(0.6), y(0.48))
+          ..close();
+        canvas.drawPath(stick, fill(tint));
+        canvas.drawRRect(box(0.37, 0.46, 0.63, 0.86, 0.04), fill(dark));
+        canvas.drawRRect(box(0.37, 0.46, 0.63, 0.54, 0.01), fill(light));
+        canvas.drawRRect(box(0.41, 0.6, 0.45, 0.82, 0.02), fill(Colors.white24));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ArtPainter oldDelegate) =>
+      oldDelegate.kind != kind || oldDelegate.tint != tint;
+}
+
+/// Square product photo, or a drawn placeholder when there is no photo.
+class CatalogPhoto extends StatelessWidget {
+  const CatalogPhoto({
+    super.key,
+    required this.product,
+    required this.group,
+    this.categoryName,
+  });
+
+  final CatalogProduct product;
+  final String group;
+  final String? categoryName;
+
+  Widget _buildPlaceholder() {
+    return ProductArt(
+      kind: artKindFor(categoryName, group),
+      tint: artTintFor(product.name, group),
     );
   }
 
@@ -1100,10 +1886,12 @@ class CatalogProductCard extends StatelessWidget {
     required this.product,
     required this.group,
     required this.onTap,
+    this.categoryName,
   });
 
   final CatalogProduct product;
   final String group;
+  final String? categoryName;
   final VoidCallback onTap;
 
   @override
@@ -1121,7 +1909,11 @@ class CatalogProductCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CatalogPhoto(product: product, group: group),
+              CatalogPhoto(
+                product: product,
+                group: group,
+                categoryName: categoryName,
+              ),
               const SizedBox(height: 8),
               Text(
                 product.brand,
@@ -1288,7 +2080,7 @@ class CategoryPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: tealColor,
+        backgroundColor: groupColor(category.group),
         foregroundColor: Colors.white,
         title: Text(category.name),
       ),
@@ -1306,6 +2098,7 @@ class CategoryPage extends StatelessWidget {
           return CatalogProductCard(
             product: product,
             group: category.group,
+            categoryName: category.name,
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => CatalogItemPage(
@@ -1382,7 +2175,11 @@ class CatalogItemPage extends StatelessWidget {
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 240),
-              child: CatalogPhoto(product: product, group: category.group),
+              child: CatalogPhoto(
+                product: product,
+                group: category.group,
+                categoryName: category.name,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -1513,21 +2310,15 @@ class ProductImage extends StatelessWidget {
   final double size;
 
   Widget _buildFallback() {
-    final isSupplement = product.category == '영양제';
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: isSupplement ? const Color(0xFFDDF1EE) : const Color(0xFFFBE3DF),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        String.fromCharCode(product.name.runes.first),
-        style: TextStyle(
-          color: isSupplement ? tealColor : redColor,
-          fontSize: size * 0.4,
-          fontWeight: FontWeight.bold,
+    final group = product.category == '화장품' ? '화장품' : '영양제';
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: ProductArt(
+          kind: artKindFor(product.name, group),
+          tint: artTintFor(product.name, group),
         ),
       ),
     );
