@@ -945,7 +945,7 @@ class _AddPriceDialogState extends State<AddPriceDialog> {
         FilledButton(
           key: const Key('savePrice'),
           onPressed: _submit,
-          child: const Text('저장'),
+          child: const Text('기록하기'),
         ),
       ],
     );
