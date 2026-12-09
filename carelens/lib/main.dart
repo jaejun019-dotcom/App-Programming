@@ -1866,72 +1866,6 @@ const List<CatalogCategory> catalogCategories = [
     ],
   ),
   CatalogCategory(
-    name: '프로틴',
-    group: '영양제',
-    products: [
-      CatalogProduct(
-        brand: '노바리프',
-        name: '웨이 프로틴 1kg 초코맛',
-        offers: [ShopOffer('올리브영', 33200), ShopOffer('쿠팡', 35900)],
-      ),
-      CatalogProduct(
-        brand: '루미넬',
-        name: '분리유청 프로틴 2lb',
-        offers: [ShopOffer('올리브영', 40600), ShopOffer('쿠팡', 44700), ShopOffer('아이허브', 44100, originalPrice: 48400)],
-      ),
-      CatalogProduct(
-        brand: '모노리아',
-        name: '식물성 프로틴 900g',
-        offers: [ShopOffer('아이허브', 42600)],
-      ),
-      CatalogProduct(
-        brand: '포레스타',
-        name: '프로틴 바 12개입',
-        offers: [ShopOffer('올리브영', 34800), ShopOffer('쿠팡', 35500)],
-      ),
-      CatalogProduct(
-        brand: '벨루아',
-        name: '프로틴 쉐이크 14포',
-        offers: [ShopOffer('아이허브', 44100)],
-      ),
-      CatalogProduct(
-        brand: '하이엘',
-        name: 'BCAA 아미노산 300g',
-        offers: [ShopOffer('올리브영', 36100), ShopOffer('쿠팡', 41900), ShopOffer('아이허브', 40400, originalPrice: 46200)],
-      ),
-      CatalogProduct(
-        brand: '리노바',
-        name: '근육 케어 프로틴 2kg',
-        offers: [ShopOffer('올리브영', 25100)],
-      ),
-      CatalogProduct(
-        brand: '리노바',
-        name: '저당 프로틴 파우더 750g',
-        offers: [ShopOffer('올리브영', 28000), ShopOffer('쿠팡', 26800, originalPrice: 29000), ShopOffer('아이허브', 27700, originalPrice: 31100)],
-      ),
-      CatalogProduct(
-        brand: '루미넬',
-        name: '락토프리 프로틴 1kg',
-        offers: [ShopOffer('올리브영', 42800)],
-      ),
-      CatalogProduct(
-        brand: '아델핀',
-        name: '프로틴 요거트 파우더 500g',
-        offers: [ShopOffer('쿠팡', 54100), ShopOffer('아이허브', 53000)],
-      ),
-      CatalogProduct(
-        brand: '루미넬',
-        name: '단백질 음료 24팩',
-        offers: [ShopOffer('올리브영', 28900)],
-      ),
-      CatalogProduct(
-        brand: '세르뎀',
-        name: '여성용 프로틴 500g',
-        offers: [ShopOffer('올리브영', 35500), ShopOffer('쿠팡', 33600), ShopOffer('아이허브', 38100)],
-      ),
-    ],
-  ),
-  CatalogCategory(
     name: '아이크림',
     group: '화장품',
     products: [
@@ -2328,6 +2262,19 @@ const List<CatalogCategory> catalogCategories = [
     ],
   ),
 ];
+
+/// Guesses whether a typed name is a supplement or a cosmetic.
+String guessGroup(String name) {
+  const supplementWords = [
+    '비타민', '오메가', '유산균', '프로바이오', '캡슐', '마그네슘', '칼슘', '루테인',
+    '콜라겐', '홍삼', '밀크씨슬', '아연', '철분', '영양', '코엔자임', '글루코사민',
+    '정제', '스틱', '츄어블',
+  ];
+  for (final word in supplementWords) {
+    if (name.contains(word)) return '영양제';
+  }
+  return '화장품';
+}
 
 /// Remembers which catalog products the person looked at most recently.
 class RecentViewed {
@@ -3050,7 +2997,6 @@ const Map<String, ArtKind> categoryArt = {
   '홍삼': ArtKind.sachet,
   '코엔자임Q10': ArtKind.softgel,
   '글루코사민': ArtKind.capsules,
-  '프로틴': ArtKind.jar,
   '아이크림': ArtKind.jar,
   '쿠션': ArtKind.jar,
   '샴푸': ArtKind.pump,
@@ -3998,6 +3944,7 @@ class _ProductListPageState extends State<ProductListPage> {
         builder: (_) => PurchaseRecordPage(
           product: item.product,
           category: item.category,
+          urlLauncher: widget.urlLauncher,
         ),
       ),
     );
@@ -4257,7 +4204,6 @@ class AddProductDialog extends StatefulWidget {
 class _AddProductDialogState extends State<AddProductDialog> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
-  String _category = '화장품';
   String? _error;
   ({CatalogProduct product, CatalogCategory category})? _selected;
   String? _site;
@@ -4286,7 +4232,6 @@ class _AddProductDialogState extends State<AddProductDialog> {
     setState(() {
       _selected = hit;
       _site = offer.site;
-      _category = hit.category.group;
       _nameController.text = hit.product.name;
       _priceController.text = offer.price.toString();
       _error = null;
@@ -4314,7 +4259,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
       // A typed name that matches a registered product takes its category;
       // only a name nobody has registered needs the category chosen by hand.
       final hits = searchCatalog(name);
-      final category = hits.isEmpty ? _category : hits.first.category.group;
+      final category = hits.isEmpty ? guessGroup(name) : hits.first.category.group;
       Navigator.of(context).pop(Product(name: name, category: category));
       return;
     }
@@ -4460,24 +4405,11 @@ class _AddProductDialogState extends State<AddProductDialog> {
               const SizedBox(height: 12),
               if (selected != null)
                 _buildSelected(selected)
-              else if (query.isNotEmpty && suggestions.isEmpty) ...[
+              else if (query.isNotEmpty && suggestions.isEmpty)
                 const Text(
-                  '등록된 제품이 없어요. 종류를 골라 주세요',
+                  '등록된 제품이 없어요. 이름 그대로 추가할 수 있어요',
                   style: TextStyle(color: mutedTextColor, fontSize: 12),
                 ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final category in const ['화장품', '영양제'])
-                      ChoiceChip(
-                        label: Text(category),
-                        selected: _category == category,
-                        onSelected: (_) => setState(() => _category = category),
-                      ),
-                  ],
-                ),
-              ],
             ],
           ),
         ),
@@ -4522,7 +4454,20 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   Future<void> _openShopLink(PriceRecord record) async {
     final rawUrl = record.url?.trim();
     if (rawUrl == null || rawUrl.isEmpty) {
-      _showMessage('${record.shop} 바로가기는 다음 단계에서 연결합니다');
+      final sites = shopSearchSites.where((s) => s.label == record.shop);
+      if (sites.isEmpty) {
+        _showMessage('${record.shop}의 상품 주소가 없어요');
+        return;
+      }
+      final launcher = widget.urlLauncher ?? _defaultLaunchUrl;
+      var launched = false;
+      try {
+        launched = await launcher(sites.first.build(widget.product.name));
+      } catch (_) {
+        launched = false;
+      }
+      if (!mounted) return;
+      if (!launched) _showMessage('${record.shop} 페이지를 열 수 없습니다');
       return;
     }
 
@@ -4727,10 +4672,12 @@ class PurchaseRecordPage extends StatefulWidget {
     super.key,
     required this.product,
     required this.category,
+    this.urlLauncher,
   });
 
   final CatalogProduct product;
   final CatalogCategory category;
+  final UrlLauncher? urlLauncher;
 
   @override
   State<PurchaseRecordPage> createState() => _PurchaseRecordPageState();
@@ -4751,13 +4698,27 @@ class _PurchaseRecordPageState extends State<PurchaseRecordPage> {
     super.dispose();
   }
 
-  void _selectSite(String site) {
+  Future<void> _selectSite(String site) async {
     final offer = widget.product.offers.firstWhere((o) => o.site == site);
     setState(() {
       _site = site;
       _priceController.text = offer.price.toString();
       _error = null;
     });
+    // Choosing a site also opens that site, so the person can go and buy.
+    final messenger = ScaffoldMessenger.of(context);
+    final direct = offer.url == null ? null : Uri.tryParse(offer.url!);
+    final search = shopSearchSites.firstWhere((s) => s.label == site);
+    final launcher = widget.urlLauncher ?? _defaultLaunchUrl;
+    var launched = false;
+    try {
+      launched = await launcher(direct ?? search.build(widget.product.name));
+    } catch (_) {
+      launched = false;
+    }
+    if (!launched) {
+      messenger.showSnackBar(SnackBar(content: Text('$site 페이지를 열 수 없습니다')));
+    }
   }
 
   void _save() {
@@ -4847,9 +4808,14 @@ class _PurchaseRecordPageState extends State<PurchaseRecordPage> {
                   key: Key('purchaseShop_${offer.site}'),
                   label: Text(offer.site),
                   selected: _site == offer.site,
-                  onSelected: (_) => _selectSite(offer.site),
+                  onSelected: (_) => unawaited(_selectSite(offer.site)),
                 ),
             ],
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            '사이트를 누르면 그 사이트가 열려요',
+            style: TextStyle(color: mutedTextColor, fontSize: 12),
           ),
           const SizedBox(height: 16),
           const Text(

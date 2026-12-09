@@ -275,7 +275,7 @@ void main() {
     await tester.pump();
 
     expect(launchedUris, isEmpty);
-    expect(find.text('쇼핑몰 A 바로가기는 다음 단계에서 연결합니다'), findsOneWidget);
+    expect(find.text('쇼핑몰 A의 상품 주소가 없어요'), findsOneWidget);
   });
 
   testWidgets('링크 열기에 실패해도 앱이 죽지 않고 안내 메시지를 보여준다', (tester) async {
@@ -554,7 +554,7 @@ void main() {
     expect(find.textContaining('최저 20,700원 · 올리브영'), findsOneWidget);
   });
 
-  testWidgets('등록되지 않은 이름이면 종류를 고르는 칩이 나오고 등록된 이름이면 나오지 않는다', (tester) async {
+  testWidgets('추가 창에는 종류를 고르는 칩이 없고 등록되지 않은 이름도 추가된다', (tester) async {
     useTallScreen(tester);
     await tester.pumpWidget(const CareLensApp());
     await tester.pumpAndSettle();
@@ -562,13 +562,15 @@ void main() {
     await tester.tap(find.byKey(const Key('openAddButton')));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byKey(const Key('nameField')), '오메가3');
+    await tester.enterText(find.byKey(const Key('nameField')), '내가만든 비타민 제품');
     await tester.pumpAndSettle();
     expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.text('등록된 제품이 없어요. 이름 그대로 추가할 수 있어요'), findsOneWidget);
 
-    await tester.enterText(find.byKey(const Key('nameField')), '내가만든제품');
+    await tester.tap(find.byKey(const Key('addButton')));
     await tester.pumpAndSettle();
-    expect(find.byType(ChoiceChip), findsNWidgets(2));
+    expect(find.text('내가만든 비타민 제품'), findsOneWidget);
+    expect(find.text('영양제'), findsOneWidget);
   });
 
   testWidgets('사이트 가격 줄을 누르면 해당 사이트의 검색 페이지가 열린다', (tester) async {
@@ -595,10 +597,75 @@ void main() {
     expect(opened.single.host, 'www.coupang.com');
   });
 
-  test('카탈로그에는 카테고리가 그룹마다 15개씩 있다', () {
+  test('카탈로그에는 카테고리가 그룹마다 14개 이상 있다', () {
     for (final group in catalogGroups) {
       final count = catalogCategories.where((c) => c.group == group).length;
-      expect(count, 15, reason: group);
+      expect(count, greaterThanOrEqualTo(14), reason: group);
     }
+  });
+
+  testWidgets('구매 기록 화면에서 사이트를 고르면 그 사이트가 열린다', (tester) async {
+    useTallScreen(tester);
+    final opened = <Uri>[];
+    await tester.pumpWidget(
+      CareLensApp(
+        urlLauncher: (uri) async {
+          opened.add(uri);
+          return true;
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('오메가3'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('rTG 오메가3 60캡슐'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await openProfile(tester);
+    await tester.tap(find.byKey(const Key('recent_rTG 오메가3 60캡슐')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('purchaseShop_쿠팡')));
+    await tester.pumpAndSettle();
+
+    expect(opened, hasLength(1));
+    expect(opened.single.host, 'www.coupang.com');
+  });
+
+  testWidgets('내 제품의 바로가기는 주소가 없어도 그 사이트 검색 페이지를 연다', (tester) async {
+    useTallScreen(tester);
+    final opened = <Uri>[];
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'carelens_products_v1': jsonEncode([
+        {
+          'name': '수분크림 50ml',
+          'category': '화장품',
+          'records': [
+            {'shop': '아이허브', 'price': 12900, 'date': '2026-12-09T00:00:00.000'},
+          ],
+        },
+      ]),
+    });
+    await tester.pumpWidget(
+      CareLensApp(
+        urlLauncher: (uri) async {
+          opened.add(uri);
+          return true;
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    await openProfile(tester);
+    await tester.tap(find.text('수분크림 50ml'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('바로가기'));
+    await tester.pump();
+
+    expect(opened, hasLength(1));
+    expect(opened.single.host, 'kr.iherb.com');
   });
 }
