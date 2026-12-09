@@ -407,76 +407,69 @@ void main() {
     expect(find.text('제품을 추가해 주세요'), findsOneWidget);
   });
 
-  testWidgets('카테고리에는 제품 카드가 보이고 눌러서 사이트별 가격과 검색 버튼을 연다', (tester) async {
+  testWidgets('제품 상세에는 쇼핑몰별 가격이 낮은 순으로 나오고 최저가 버튼이 상품 페이지를 연다', (tester) async {
     useTallScreen(tester);
-    final launchedUris = <Uri>[];
-    final product = catalogCategories.first.products.firstWhere(
-      (item) => !item.real,
-    );
+    final opened = <Uri>[];
     await tester.pumpWidget(
       CareLensApp(
         urlLauncher: (uri) async {
-          launchedUris.add(uri);
+          opened.add(uri);
           return true;
         },
       ),
     );
-
-    expect(find.textContaining('제품 '), findsWidgets);
-    await tester.tap(find.text(catalogCategories.first.name));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('화장품'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('토너'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('어성초 77 수딩 토너 500ml'));
     await tester.pumpAndSettle();
 
-    expect(find.text(product.name), findsOneWidget);
-    expect(find.text(formatWon(product.lowestOffer.price)), findsOneWidget);
-
-    await tester.tap(find.text(product.name));
-    await tester.pumpAndSettle();
-
-    expect(find.text('사이트별 가격 (예시)'), findsOneWidget);
+    expect(find.text('쇼핑몰별 가격 (2곳)'), findsOneWidget);
     expect(find.text('최저'), findsOneWidget);
-    expect(find.text('가격 변화 (예시)'), findsOneWidget);
-    expect(find.byType(PriceChart), findsOneWidget);
+    expect(find.text('26,500원'), findsWidgets);
 
-    await tester.tap(find.byKey(const Key('search_올리브영')));
+    await tester.tap(find.byKey(const Key('direct_올리브영')));
     await tester.pump();
+    expect(opened.last.host, 'www.oliveyoung.co.kr');
+    expect(opened.last.queryParameters['goodsNo'], 'A000000148391');
 
-    expect(launchedUris.single.host, 'www.oliveyoung.co.kr');
-    expect(launchedUris.single.queryParameters.values.single, product.name);
+    await tester.tap(find.byKey(const Key('offer_아이허브')));
+    await tester.pump();
+    expect(opened.last.host, 'kr.iherb.com');
+    expect(opened.last.path, contains('/pr/anua-heartleaf-77'));
   });
 
-  test('모든 카테고리에는 예시 제품이 12개씩 있고 각 제품은 판매처가 하나 이상이다', () {
+  test('모든 제품은 실제 제품이고 판매처마다 상품 주소가 있으며 두 몰 이상 비교되는 제품도 있다', () {
+    var multi = 0;
     for (final category in catalogCategories) {
-      expect(category.products, hasLength(greaterThanOrEqualTo(12)), reason: category.name);
+      expect(category.products, isNotEmpty, reason: category.name);
       for (final product in category.products) {
+        expect(product.real, isTrue, reason: product.name);
         expect(product.offers, isNotEmpty, reason: product.name);
+        for (final offer in product.offers) {
+          final host = Uri.parse(offer.url!).host;
+          if (offer.site == '올리브영') expect(host, endsWith('oliveyoung.co.kr'));
+          if (offer.site == '아이허브') expect(host, 'kr.iherb.com');
+        }
+        if (product.offers.length >= 2) multi++;
       }
     }
+    expect(multi, greaterThanOrEqualTo(5));
   });
 
-  test('예시 가격 변화는 사이트마다 8개이고 마지막 값은 현재 예시 가격이다', () {
-    for (final category in catalogCategories) {
-      for (final product in category.products) {
-        final history = sampleHistory(product);
-        expect(history.keys, product.offers.map((offer) => offer.site));
-        for (final offer in product.offers) {
-          final line = history[offer.site]!;
-          expect(line, hasLength(8), reason: product.name);
-          expect(line.last, offer.price, reason: product.name);
-        }
-      }
-    }
-  });
 
   testWidgets('홈에서 제품을 검색하면 결과가 나오고 지우면 카테고리로 돌아간다', (tester) async {
     useTallScreen(tester);
     await tester.pumpWidget(const CareLensApp());
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byKey(const Key('searchField')), '알지오일');
+    await tester.enterText(find.byKey(const Key('searchField')), '스네일');
     await tester.pumpAndSettle();
 
     expect(find.text('검색 결과'), findsOneWidget);
-    expect(find.text('식물성 알지오일 오메가3'), findsOneWidget);
+    expect(find.text('어드밴스드 스네일 96 뮤신 파워 에센스 100ml'), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('searchField')), '없는제품이름');
     await tester.pumpAndSettle();
@@ -488,7 +481,7 @@ void main() {
   });
 
   test('할인 제품은 할인율이 큰 순서로 나온다', () {
-    final deals = dealsOf('영양제');
+    final deals = dealsOf('화장품');
 
     expect(deals, isNotEmpty);
     for (final deal in deals) {
@@ -500,6 +493,7 @@ void main() {
     expect(percents, orderedEquals([...percents]..sort((a, b) => b.compareTo(a))));
   });
 
+
   testWidgets('최근 본 제품을 눌러 구매 가격을 기록하면 내 제품에 추가된다', (tester) async {
     useTallScreen(tester);
     await tester.pumpWidget(const CareLensApp());
@@ -507,7 +501,7 @@ void main() {
 
     await tester.tap(find.text('오메가3'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('rTG 오메가3 60캡슐'));
+    await tester.tap(find.text('프로메가 알티지 오메가3 듀얼 60캡슐'));
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -515,7 +509,7 @@ void main() {
     await tester.pumpAndSettle();
     await openProfile(tester);
 
-    final recent = find.byKey(const Key('recent_rTG 오메가3 60캡슐'));
+    final recent = find.byKey(const Key('recent_프로메가 알티지 오메가3 듀얼 60캡슐'));
     expect(recent, findsOneWidget);
     await tester.tap(recent);
     await tester.pumpAndSettle();
@@ -523,7 +517,7 @@ void main() {
     await tester.tap(find.byKey(const Key('purchaseSaveButton')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('delete_rTG 오메가3 60캡슐')), findsOneWidget);
+    expect(find.byKey(const Key('delete_종근당건강 프로메가 알티지 오메가3 듀얼 60캡슐')), findsOneWidget);
     expect(find.textContaining('21,000원'), findsOneWidget);
   });
 
@@ -535,25 +529,25 @@ void main() {
 
     await tester.tap(find.byKey(const Key('openAddButton')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('nameField')), '알지오일');
+    await tester.enterText(find.byKey(const Key('nameField')), '스네일');
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('suggest_식물성 알지오일 오메가3')));
+    await tester.tap(find.byKey(const Key('suggest_어드밴스드 스네일 96 뮤신 파워 에센스 100ml')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('addShop_올리브영')), findsOneWidget);
-    expect(find.byKey(const Key('addShop_쿠팡')), findsOneWidget);
+    expect(find.byKey(const Key('addShop_아이허브')), findsOneWidget);
     await tester.tap(find.byKey(const Key('addShop_올리브영')));
     await tester.pumpAndSettle();
     final priceField = tester.widget<TextField>(
       find.byKey(const Key('addPriceField')),
     );
-    expect(priceField.controller!.text, '20700');
+    expect(priceField.controller!.text, '19660');
 
     await tester.tap(find.byKey(const Key('addButton')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('delete_식물성 알지오일 오메가3')), findsOneWidget);
-    expect(find.textContaining('최저 20,700원 · 올리브영'), findsOneWidget);
+    expect(find.byKey(const Key('delete_코스알엑스 어드밴스드 스네일 96 뮤신 파워 에센스 100ml')), findsOneWidget);
+    expect(find.textContaining('최저 19,660원 · 올리브영'), findsOneWidget);
   });
 
   testWidgets('추가 창에는 종류를 고르는 칩이 없고 등록되지 않은 이름도 추가된다', (tester) async {
@@ -575,7 +569,7 @@ void main() {
     expect(find.text('영양제'), findsOneWidget);
   });
 
-  testWidgets('사이트 가격 줄을 누르면 해당 사이트의 검색 페이지가 열린다', (tester) async {
+  testWidgets('사이트 가격 줄을 누르면 해당 상품 페이지가 열린다', (tester) async {
     useTallScreen(tester);
     final opened = <Uri>[];
     await tester.pumpWidget(
@@ -589,20 +583,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('오메가3'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('rTG 오메가3 60캡슐'));
+    await tester.tap(find.text('프로메가 알티지 오메가3 듀얼 60캡슐'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('offer_쿠팡')));
+    await tester.tap(find.byKey(const Key('offer_올리브영')));
     await tester.pump();
 
     expect(opened, hasLength(1));
-    expect(opened.single.host, 'www.coupang.com');
+    expect(opened.single.host, 'www.oliveyoung.co.kr');
+    expect(opened.single.queryParameters['goodsNo'], 'A000000158544');
   });
 
   test('카탈로그에는 카테고리가 그룹마다 14개 이상 있다', () {
     for (final group in catalogGroups) {
       final count = catalogCategories.where((c) => c.group == group).length;
-      expect(count, greaterThanOrEqualTo(14), reason: group);
+      expect(count, greaterThanOrEqualTo(9), reason: group);
     }
   });
 
@@ -620,18 +615,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('오메가3'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('rTG 오메가3 60캡슐'));
+    await tester.tap(find.text('프로메가 알티지 오메가3 듀얼 60캡슐'));
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
     await openProfile(tester);
-    await tester.tap(find.byKey(const Key('recent_rTG 오메가3 60캡슐')));
+    await tester.tap(find.byKey(const Key('recent_프로메가 알티지 오메가3 듀얼 60캡슐')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('purchaseUrlField')), findsNothing);
-    await tester.tap(find.byKey(const Key('purchaseShop_쿠팡')));
+    await tester.tap(find.byKey(const Key('purchaseShop_올리브영')));
     await tester.pumpAndSettle();
     expect(opened, isEmpty);
 
@@ -639,7 +634,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(opened, hasLength(1));
-    expect(opened.single.host, 'www.coupang.com');
+    expect(opened.single.host, 'www.oliveyoung.co.kr');
   });
 
   testWidgets('내 제품의 바로가기는 주소가 없어도 그 사이트 검색 페이지를 연다', (tester) async {
@@ -676,7 +671,7 @@ void main() {
     expect(opened.single.host, 'kr.iherb.com');
   });
 
-  testWidgets('실제 제품은 참고가와 제품 보기 버튼이 나오고 버튼이 상품 주소를 연다', (tester) async {
+  testWidgets('실제 제품은 쇼핑몰별 가격이 나오고 최저가 버튼이 상품 주소를 연다', (tester) async {
     useTallScreen(tester);
     final opened = <Uri>[];
     await tester.pumpWidget(
@@ -695,7 +690,7 @@ void main() {
     await tester.tap(find.text('1025 독도 토너 200ml'));
     await tester.pumpAndSettle();
 
-    expect(find.text('참고 가격'), findsOneWidget);
+    expect(find.text('쇼핑몰별 가격 (2곳)'), findsOneWidget);
     expect(find.text('사이트별 가격 (예시)'), findsNothing);
     await tester.tap(find.byKey(const Key('direct_올리브영')));
     await tester.pump();
