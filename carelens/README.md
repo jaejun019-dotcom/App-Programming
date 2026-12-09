@@ -1,17 +1,8 @@
-# carelens
+# CareLens
 
-A new Flutter project.
+화장품·영양제를 꾸준히 사는 20~30대를 위한 가격 기록 앱.
+제품을 모아 보고, 판매처별 가격을 직접 기록해 최저가를 확인한 뒤, 쇼핑몰로 바로 들어갑니다.
 
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- 실행: `flutter pub get` → `flutter run -d chrome --web-port=5000`
+- 검사: `flutter analyze`, `flutter test`
+- 문서: 구현 기록 `IMPLEMENTATION.md`, 발표 준비 `PRESENTATION.md`, 작업 규칙 `AGENTS.md`
