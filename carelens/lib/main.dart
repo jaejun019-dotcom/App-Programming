@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -10,12 +11,13 @@ void main() {
   runApp(const CareLensApp());
 }
 
-const Color tealColor = Color(0xFF0F766E);
-const Color redColor = Color(0xFFC8452F);
-const Color greenColor = Color(0xFF2F7D4F);
-const Color backgroundColor = Color(0xFFF5F8F7);
-const Color borderColor = Color(0xFFE3EAE8);
-const Color mutedTextColor = Color(0xFF6B7775);
+const Color tealColor = Color(0xFF1FA596);
+const Color redColor = Color(0xFFFF6B57);
+const Color greenColor = Color(0xFF2E9E69);
+const Color backgroundColor = Color(0xFF0B0D0E);
+const Color cardColor = Color(0xFF171A1C);
+const Color borderColor = Color(0xFF2A3033);
+const Color mutedTextColor = Color(0xFF9AA6A4);
 
 class PriceRecord {
   const PriceRecord({
@@ -165,7 +167,7 @@ String formatWon(int value) {
 
 BoxDecoration cardDecoration({Color border = borderColor, double width = 1}) {
   return BoxDecoration(
-    color: Colors.white,
+    color: cardColor,
     borderRadius: BorderRadius.circular(16),
     border: Border.all(color: border, width: width),
   );
@@ -1406,6 +1408,58 @@ const List<CatalogCategory> catalogCategories = [
   ),
 ];
 
+/// Remembers which catalog products the person looked at most recently.
+class RecentViewed {
+  static const String _storageKey = 'carelens_recent_v1';
+  static const int maxItems = 10;
+
+  static final ValueNotifier<List<String>> keys =
+      ValueNotifier<List<String>>(const []);
+
+  static String keyOf(CatalogCategory category, CatalogProduct product) =>
+      '${category.name}|${product.name}';
+
+  static Future<void> load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      keys.value = prefs.getStringList(_storageKey) ?? const [];
+    } catch (_) {
+      keys.value = const [];
+    }
+  }
+
+  static Future<void> add(
+    CatalogCategory category,
+    CatalogProduct product,
+  ) async {
+    final key = keyOf(category, product);
+    keys.value = [
+      key,
+      for (final existing in keys.value)
+        if (existing != key) existing,
+    ].take(maxItems).toList();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_storageKey, keys.value);
+    } catch (_) {
+      // Ignore storage errors so the UI remains usable.
+    }
+  }
+
+  static ({CatalogProduct product, CatalogCategory category})? find(
+    String key,
+  ) {
+    for (final category in catalogCategories) {
+      for (final product in category.products) {
+        if (keyOf(category, product) == key) {
+          return (product: product, category: category);
+        }
+      }
+    }
+    return null;
+  }
+}
+
 /// Bottom-tab shell with the catalog home and the profile of my products.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, this.urlLauncher});
@@ -1418,6 +1472,12 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(RecentViewed.load());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1463,14 +1523,17 @@ class _CatalogHomePageState extends State<CatalogHomePage> {
   final TextEditingController _searchController = TextEditingController();
   String _group = catalogGroups.first;
   String _query = '';
+  final ScrollController _dealsController = ScrollController();
 
   @override
   void dispose() {
     _searchController.dispose();
+    _dealsController.dispose();
     super.dispose();
   }
 
   void _openItem(CatalogProduct product, CatalogCategory category) {
+    unawaited(RecentViewed.add(category, product));
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => CatalogItemPage(
@@ -1574,7 +1637,7 @@ class _CatalogHomePageState extends State<CatalogHomePage> {
                 },
               ),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: cardColor,
         contentPadding: const EdgeInsets.symmetric(vertical: 12),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -1588,7 +1651,27 @@ class _CatalogHomePageState extends State<CatalogHomePage> {
     );
   }
 
-  Widget _buildSectionTitle(String title, {String? trailing}) {
+  void _scrollDeals(double delta) {
+    if (!_dealsController.hasClients) return;
+    final position = _dealsController.position;
+    final target = (_dealsController.offset + delta).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    unawaited(
+      _dealsController.animateTo(
+        target,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(
+    String title, {
+    String? trailing,
+    Widget? action,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(top: 20, bottom: 10),
       child: Row(
@@ -1603,6 +1686,7 @@ class _CatalogHomePageState extends State<CatalogHomePage> {
               trailing,
               style: const TextStyle(color: mutedTextColor, fontSize: 12),
             ),
+          if (action != null) action,
         ],
       ),
     );
@@ -1815,10 +1899,33 @@ class _CatalogHomePageState extends State<CatalogHomePage> {
         itemBuilder: (context, index) => _buildCategoryTile(categories[index]),
       ),
       if (deals.isNotEmpty) ...[
-        _buildSectionTitle('지금 할인 중', trailing: '예시 가격 기준'),
+        _buildSectionTitle(
+          '지금 할인 중',
+          trailing: '예시 가격 기준',
+          action: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                key: const Key('dealsPrev'),
+                visualDensity: VisualDensity.compact,
+                tooltip: '이전',
+                icon: const Icon(Icons.chevron_left),
+                onPressed: () => _scrollDeals(-320),
+              ),
+              IconButton(
+                key: const Key('dealsNext'),
+                visualDensity: VisualDensity.compact,
+                tooltip: '다음',
+                icon: const Icon(Icons.chevron_right),
+                onPressed: () => _scrollDeals(320),
+              ),
+            ],
+          ),
+        ),
         SizedBox(
           height: 250,
           child: ListView.separated(
+            controller: _dealsController,
             scrollDirection: Axis.horizontal,
             itemCount: deals.length,
             separatorBuilder: (_, _) => const SizedBox(width: 10),
@@ -1854,8 +1961,6 @@ class _CatalogHomePageState extends State<CatalogHomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: groupColor(_group),
-        foregroundColor: Colors.white,
         title: const Row(
           children: [
             Icon(Icons.grid_view_rounded),
@@ -2449,8 +2554,6 @@ class CategoryPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: groupColor(category.group),
-        foregroundColor: Colors.white,
         title: Text(category.name),
       ),
       body: GridView.builder(
@@ -2468,7 +2571,9 @@ class CategoryPage extends StatelessWidget {
             product: product,
             group: category.group,
             categoryName: category.name,
-            onTap: () => Navigator.of(context).push(
+            onTap: () {
+              unawaited(RecentViewed.add(category, product));
+              Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => CatalogItemPage(
                   product: product,
@@ -2476,7 +2581,8 @@ class CategoryPage extends StatelessWidget {
                   urlLauncher: urlLauncher,
                 ),
               ),
-            ),
+              );
+            },
           );
         },
       ),
@@ -2534,8 +2640,6 @@ class CatalogItemPage extends StatelessWidget {
     final lowest = product.lowestOffer;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: greenColor,
-        foregroundColor: Colors.white,
         title: Text(category.name),
       ),
       body: ListView(
@@ -2623,15 +2727,42 @@ class CareLensApp extends StatelessWidget {
     return MaterialApp(
       title: 'CareLens',
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const DragScrollBehavior(),
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: tealColor),
+        brightness: Brightness.dark,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: tealColor,
+          brightness: Brightness.dark,
+        ).copyWith(surface: backgroundColor),
         scaffoldBackgroundColor: backgroundColor,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: backgroundColor,
+          foregroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+        ),
+        navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: const Color(0xFF111416),
+          indicatorColor: tealColor.withAlpha(90),
+        ),
         useMaterial3: true,
       ),
       builder: (context, child) => PhoneFrame(child: child ?? const SizedBox()),
       home: HomeShell(urlLauncher: urlLauncher),
     );
   }
+}
+
+/// Lets a mouse or trackpad drag lists sideways like a finger does.
+class DragScrollBehavior extends MaterialScrollBehavior {
+  const DragScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.trackpad,
+  };
 }
 
 /// Shows the app at phone width in the middle of a wide window.
@@ -2649,14 +2780,14 @@ class PhoneFrame extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     if (width <= phoneWidth + 40) return child;
     return ColoredBox(
-      color: const Color(0xFFE3E7EA),
+      color: const Color(0xFF050606),
       child: Center(
         child: Container(
           width: phoneWidth,
           margin: const EdgeInsets.symmetric(vertical: 16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: const Color(0xFF263238), width: 6),
+            border: Border.all(color: const Color(0xFF3A4144), width: 6),
           ),
           clipBehavior: Clip.antiAlias,
           child: MediaQuery.removePadding(
@@ -2719,8 +2850,8 @@ class CategoryChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isSupplement = category == '영양제';
     final Color background = isSupplement
-        ? const Color(0xFFDDF1EE)
-        : const Color(0xFFFBE3DF);
+        ? const Color(0xFF12332F)
+        : const Color(0xFF3A1F1B);
     final Color foreground = isSupplement ? tealColor : redColor;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -2896,6 +3027,150 @@ class _ProductListPageState extends State<ProductListPage> {
     );
   }
 
+  Future<void> _recordPurchase(
+    ({CatalogProduct product, CatalogCategory category}) item,
+  ) async {
+    final record = await Navigator.of(context).push<PriceRecord>(
+      MaterialPageRoute<PriceRecord>(
+        builder: (_) => PurchaseRecordPage(
+          product: item.product,
+          category: item.category,
+        ),
+      ),
+    );
+    if (!mounted || record == null) return;
+    final name = item.product.name;
+    Product? mine;
+    for (final product in _products) {
+      if (product.name == name) mine = product;
+    }
+    setState(() {
+      _hasMutatedBeforeLoad = true;
+      if (mine == null) {
+        _products.add(
+          Product(
+            name: name,
+            category: item.category.group,
+            records: [record],
+          ),
+        );
+      } else {
+        mine.records.add(record);
+      }
+    });
+    await _storage.save(_products);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$name 구매 가격을 기록했어요')),
+    );
+  }
+
+  Widget _buildRecentTile(
+    ({CatalogProduct product, CatalogCategory category}) item,
+  ) {
+    final product = item.product;
+    return SizedBox(
+      width: 230,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: Key('recent_${product.name}'),
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => unawaited(_recordPurchase(item)),
+          child: Ink(
+            padding: const EdgeInsets.all(10),
+            decoration: cardDecoration(),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox(
+                    width: 64,
+                    height: 64,
+                    child: ProductArt(
+                      kind: artKindFor(item.category.name, item.category.group),
+                      tint: artTintFor(product.name, item.category.group),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13, height: 1.2),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        '구매 가격 기록',
+                        style: TextStyle(
+                          color: tealColor,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRecent() {
+    return ValueListenableBuilder<List<String>>(
+      valueListenable: RecentViewed.keys,
+      builder: (context, keys, _) {
+        final items = [
+          for (final key in keys)
+            if (RecentViewed.find(key) case final found?) found,
+        ];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Text(
+                  '최근 본 제품',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                ),
+                Spacer(),
+                Text(
+                  '눌러서 구매 가격 기록',
+                  style: TextStyle(color: mutedTextColor, fontSize: 12),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (items.isEmpty)
+              const Text(
+                '홈에서 제품을 둘러보면 여기에 자동으로 쌓여요',
+                style: TextStyle(color: mutedTextColor, fontSize: 13),
+              )
+            else
+              SizedBox(
+                height: 88,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: items.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 10),
+                  itemBuilder: (context, index) => _buildRecentTile(items[index]),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _buildSummary() {
     final recordCount = _products.fold<int>(
       0,
@@ -2944,8 +3219,6 @@ class _ProductListPageState extends State<ProductListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: tealColor,
-        foregroundColor: Colors.white,
         title: const Row(
           children: [
             Icon(Icons.person_outline),
@@ -2958,29 +3231,35 @@ class _ProductListPageState extends State<ProductListPage> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _buildSummary(),
-            const SizedBox(height: 12),
             Expanded(
-              child: _products.isEmpty
-                  ? const Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.inventory_2_outlined,
-                            size: 48,
-                            color: mutedTextColor,
-                          ),
-                          SizedBox(height: 8),
-                          Text('제품을 추가해 주세요'),
-                        ],
+              child: ListView(
+                children: [
+                  _buildSummary(),
+                  const SizedBox(height: 16),
+                  _buildRecent(),
+                  const SizedBox(height: 16),
+                  if (_products.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 32),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.inventory_2_outlined,
+                              size: 48,
+                              color: mutedTextColor,
+                            ),
+                            SizedBox(height: 8),
+                            Text('제품을 추가해 주세요'),
+                          ],
+                        ),
                       ),
                     )
-                  : ListView.builder(
-                      itemCount: _products.length,
-                      itemBuilder: (context, index) =>
-                          _buildCard(_products[index]),
-                    ),
+                  else
+                    for (final product in _products) _buildCard(product),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
             SizedBox(
@@ -3174,7 +3453,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFDDF1E5),
+                          color: const Color(0xFF14301F),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
@@ -3215,8 +3494,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         : '기록 ${product.records.length}곳 · 최저 ${formatWon(lowest.price)}';
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: greenColor,
-        foregroundColor: Colors.white,
         title: const Row(
           children: [Icon(Icons.north_east), SizedBox(width: 8), Text('가격 확인')],
         ),
@@ -3306,6 +3583,174 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   }
 }
 
+/// Records the price the person paid for a product they looked at.
+class PurchaseRecordPage extends StatefulWidget {
+  const PurchaseRecordPage({
+    super.key,
+    required this.product,
+    required this.category,
+  });
+
+  final CatalogProduct product;
+  final CatalogCategory category;
+
+  @override
+  State<PurchaseRecordPage> createState() => _PurchaseRecordPageState();
+}
+
+class _PurchaseRecordPageState extends State<PurchaseRecordPage> {
+  late String _site = widget.product.lowestOffer.site;
+  late final TextEditingController _priceController = TextEditingController(
+    text: widget.product.lowestOffer.price.toString(),
+  );
+  String? _error;
+
+  @override
+  void dispose() {
+    _priceController.dispose();
+    super.dispose();
+  }
+
+  void _selectSite(String site) {
+    final offer = widget.product.offers.firstWhere((o) => o.site == site);
+    setState(() {
+      _site = site;
+      _priceController.text = offer.price.toString();
+      _error = null;
+    });
+  }
+
+  void _save() {
+    final price = int.tryParse(
+      _priceController.text.replaceAll(',', '').replaceAll('원', '').trim(),
+    );
+    if (price == null || price <= 0) {
+      setState(() => _error = '0보다 큰 가격을 입력해 주세요');
+      return;
+    }
+    Navigator.of(context).pop(
+      PriceRecord(shop: _site, price: price, date: DateTime.now()),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final product = widget.product;
+    final group = widget.category.group;
+    return Scaffold(
+      appBar: AppBar(title: const Text('구매 가격 기록')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: cardDecoration(),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox(
+                    width: 72,
+                    height: 72,
+                    child: ProductArt(
+                      kind: artKindFor(widget.category.name, group),
+                      tint: artTintFor(product.name, group),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product.brand,
+                        style: const TextStyle(
+                          color: mutedTextColor,
+                          fontSize: 12,
+                        ),
+                      ),
+                      Text(
+                        product.name,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            '어디서 샀나요?',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final offer in product.offers)
+                ChoiceChip(
+                  key: Key('purchaseShop_${offer.site}'),
+                  label: Text(offer.site),
+                  selected: _site == offer.site,
+                  onSelected: (_) => _selectSite(offer.site),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            '구매한 가격',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            key: const Key('purchasePriceField'),
+            controller: _priceController,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              suffixText: '원',
+              filled: true,
+              fillColor: cardColor,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: borderColor),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            '예시 가격을 채워 두었어요. 실제로 산 가격으로 고쳐 주세요.',
+            style: TextStyle(color: mutedTextColor, fontSize: 12),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(_error!, style: const TextStyle(color: redColor)),
+          ],
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 52,
+            child: FilledButton(
+              key: const Key('purchaseSaveButton'),
+              style: FilledButton.styleFrom(
+                backgroundColor: tealColor,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              onPressed: _save,
+              child: const Text('이 가격으로 기록'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class PriceRecordPage extends StatefulWidget {
   const PriceRecordPage({super.key, required this.product});
 
@@ -3373,8 +3818,6 @@ class _PriceRecordPageState extends State<PriceRecordPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: redColor,
-        foregroundColor: Colors.white,
         title: const Row(
           children: [
             Icon(Icons.edit_outlined),
@@ -3464,7 +3907,7 @@ class _PriceRecordPageState extends State<PriceRecordPage> {
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFFFBEDEA),
+                color: const Color(0xFF3A1F1B),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Text('쇼핑몰에서 확인한 가격을 직접 입력합니다'),

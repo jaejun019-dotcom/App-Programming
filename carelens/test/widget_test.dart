@@ -498,4 +498,31 @@ void main() {
     ];
     expect(percents, orderedEquals([...percents]..sort((a, b) => b.compareTo(a))));
   });
+
+  testWidgets('최근 본 제품을 눌러 구매 가격을 기록하면 내 제품에 추가된다', (tester) async {
+    useTallScreen(tester);
+    await tester.pumpWidget(const CareLensApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('오메가3'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('rTG 오메가3 60캡슐'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await openProfile(tester);
+
+    final recent = find.byKey(const Key('recent_rTG 오메가3 60캡슐'));
+    expect(recent, findsOneWidget);
+    await tester.tap(recent);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('purchasePriceField')), '21000');
+    await tester.tap(find.byKey(const Key('purchaseSaveButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('delete_rTG 오메가3 60캡슐')), findsOneWidget);
+    expect(find.textContaining('21,000원'), findsOneWidget);
+  });
 }
