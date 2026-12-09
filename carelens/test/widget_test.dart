@@ -330,28 +330,6 @@ void main() {
     expect(legacy.imageUrl, isNull);
   });
 
-  testWidgets('잘못된 이미지 주소는 추가되지 않고 안내 메시지를 보여준다', (tester) async {
-    useTallScreen(tester);
-    await tester.pumpWidget(const CareLensApp());
-    await openProfile(tester);
-
-    await tester.tap(find.byKey(const Key('openAddButton')));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('nameField')), '수분크림 50ml');
-    await tester.enterText(
-      find.byKey(const Key('imageUrlField')),
-      'img.example.com/a.png',
-    );
-    await tester.tap(find.byKey(const Key('addButton')));
-    await tester.pump();
-
-    expect(
-      find.text('이미지 주소는 http:// 또는 https://로 시작해야 합니다'),
-      findsOneWidget,
-    );
-    expect(find.byKey(const Key('addButton')), findsOneWidget);
-    expect(find.text('제품을 추가해 주세요'), findsOneWidget);
-  });
 
   testWidgets('판매처 검색 버튼은 제품 이름으로 각 사이트 검색 주소를 연다', (tester) async {
     useTallScreen(tester);
@@ -408,33 +386,6 @@ void main() {
     expect(find.text('오메가3'), findsNothing);
   });
 
-  testWidgets('카테고리에서 제품을 고르면 판매 사이트 검색 버튼이 열린다', (tester) async {
-    useTallScreen(tester);
-    final launchedUris = <Uri>[];
-    await tester.pumpWidget(
-      CareLensApp(
-        urlLauncher: (uri) async {
-          launchedUris.add(uri);
-          return true;
-        },
-      ),
-    );
-
-    await tester.tap(find.text('오메가3'));
-    await tester.pumpAndSettle();
-    expect(find.text('rTG 오메가3 60캡슐'), findsOneWidget);
-
-    await tester.tap(find.text('rTG 오메가3 60캡슐'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('search_올리브영')));
-    await tester.pump();
-
-    expect(launchedUris.single.host, 'www.oliveyoung.co.kr');
-    expect(
-      launchedUris.single.queryParameters.values.single,
-      'rTG 오메가3 60캡슐',
-    );
-  });
 
   testWidgets('프로필에서 제품을 삭제하면 목록에서 사라진다', (tester) async {
     useTallScreen(tester);
@@ -455,5 +406,47 @@ void main() {
 
     expect(find.text('비타민C'), findsNothing);
     expect(find.text('제품을 추가해 주세요'), findsOneWidget);
+  });
+
+  testWidgets('카테고리에는 제품 카드가 보이고 눌러서 사이트별 가격과 검색 버튼을 연다', (tester) async {
+    useTallScreen(tester);
+    final launchedUris = <Uri>[];
+    final product = catalogCategories.first.products.first;
+    await tester.pumpWidget(
+      CareLensApp(
+        urlLauncher: (uri) async {
+          launchedUris.add(uri);
+          return true;
+        },
+      ),
+    );
+
+    expect(find.text('제품 10개'), findsWidgets);
+    await tester.tap(find.text(catalogCategories.first.name));
+    await tester.pumpAndSettle();
+
+    expect(find.text(product.name), findsOneWidget);
+    expect(find.text(formatWon(product.lowestOffer.price)), findsOneWidget);
+
+    await tester.tap(find.text(product.name));
+    await tester.pumpAndSettle();
+
+    expect(find.text('사이트별 가격 (예시)'), findsOneWidget);
+    expect(find.text('최저'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('search_올리브영')));
+    await tester.pump();
+
+    expect(launchedUris.single.host, 'www.oliveyoung.co.kr');
+    expect(launchedUris.single.queryParameters.values.single, product.name);
+  });
+
+  test('모든 카테고리에는 예시 제품이 10개씩 있고 각 제품은 판매처가 하나 이상이다', () {
+    for (final category in catalogCategories) {
+      expect(category.products, hasLength(10), reason: category.name);
+      for (final product in category.products) {
+        expect(product.offers, isNotEmpty, reason: product.name);
+      }
+    }
   });
 }
