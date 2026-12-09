@@ -525,4 +525,33 @@ void main() {
     expect(find.byKey(const Key('delete_rTG 오메가3 60캡슐')), findsOneWidget);
     expect(find.textContaining('21,000원'), findsOneWidget);
   });
+
+  testWidgets('추가 창에서 이름을 입력하면 등록된 제품이 나오고 사이트와 가격을 고를 수 있다', (tester) async {
+    useTallScreen(tester);
+    await tester.pumpWidget(const CareLensApp());
+    await tester.pumpAndSettle();
+    await openProfile(tester);
+
+    await tester.tap(find.byKey(const Key('openAddButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('nameField')), '알지오일');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('suggest_식물성 알지오일 오메가3')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('addShop_올리브영')), findsOneWidget);
+    expect(find.byKey(const Key('addShop_쿠팡')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('addShop_올리브영')));
+    await tester.pumpAndSettle();
+    final priceField = tester.widget<TextField>(
+      find.byKey(const Key('addPriceField')),
+    );
+    expect(priceField.controller!.text, '20700');
+
+    await tester.tap(find.byKey(const Key('addButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('delete_식물성 알지오일 오메가3')), findsOneWidget);
+    expect(find.textContaining('최저 20,700원 · 올리브영'), findsOneWidget);
+  });
 }

@@ -3293,13 +3293,51 @@ class AddProductDialog extends StatefulWidget {
 
 class _AddProductDialogState extends State<AddProductDialog> {
   final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _priceController = TextEditingController();
   String _category = '화장품';
   String? _error;
+  ({CatalogProduct product, CatalogCategory category})? _selected;
+  String? _site;
 
   @override
   void dispose() {
     _nameController.dispose();
+    _priceController.dispose();
     super.dispose();
+  }
+
+  void _onNameChanged(String _) {
+    setState(() {
+      final selected = _selected;
+      if (selected != null &&
+          _nameController.text.trim() != selected.product.name) {
+        _selected = null;
+        _site = null;
+      }
+      _error = null;
+    });
+  }
+
+  void _select(({CatalogProduct product, CatalogCategory category}) hit) {
+    final offer = hit.product.lowestOffer;
+    setState(() {
+      _selected = hit;
+      _site = offer.site;
+      _category = hit.category.group;
+      _nameController.text = hit.product.name;
+      _priceController.text = offer.price.toString();
+      _error = null;
+    });
+  }
+
+  void _selectSite(String site) {
+    final selected = _selected;
+    if (selected == null) return;
+    final offer = selected.product.offers.firstWhere((o) => o.site == site);
+    setState(() {
+      _site = site;
+      _priceController.text = offer.price.toString();
+    });
   }
 
   void _save() {
@@ -3308,40 +3346,167 @@ class _AddProductDialogState extends State<AddProductDialog> {
       setState(() => _error = '제품 이름을 입력해 주세요');
       return;
     }
-    Navigator.of(context).pop(Product(name: name, category: _category));
+    final selected = _selected;
+    if (selected == null) {
+      Navigator.of(context).pop(Product(name: name, category: _category));
+      return;
+    }
+    final price = int.tryParse(
+      _priceController.text.replaceAll(',', '').replaceAll('원', '').trim(),
+    );
+    if (price == null || price <= 0) {
+      setState(() => _error = '0보다 큰 가격을 입력해 주세요');
+      return;
+    }
+    Navigator.of(context).pop(
+      Product(
+        name: name,
+        category: selected.category.group,
+        records: [
+          PriceRecord(shop: _site!, price: price, date: DateTime.now()),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSuggestion(
+    ({CatalogProduct product, CatalogCategory category}) hit,
+  ) {
+    final lowest = hit.product.lowestOffer;
+    return InkWell(
+      key: Key('suggest_${hit.product.name}'),
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => _select(hit),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: ProductArt(
+                  kind: artKindFor(hit.category.name, hit.category.group),
+                  tint: artTintFor(hit.product.name, hit.category.group),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    hit.product.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                  Text(
+                    '${hit.product.brand} · 최저 ${formatWon(lowest.price)}',
+                    style: const TextStyle(
+                      color: mutedTextColor,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSelected(({CatalogProduct product, CatalogCategory category}) hit) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          '어디서 샀나요?',
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final offer in hit.product.offers)
+              ChoiceChip(
+                key: Key('addShop_${offer.site}'),
+                label: Text('${offer.site} ${formatWon(offer.price)}'),
+                selected: _site == offer.site,
+                onSelected: (_) => _selectSite(offer.site),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          key: const Key('addPriceField'),
+          controller: _priceController,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            labelText: '구매한 가격',
+            suffixText: '원',
+            border: OutlineInputBorder(),
+          ),
+        ),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final selected = _selected;
+    final query = _nameController.text.trim();
+    final suggestions = selected == null && query.isNotEmpty
+        ? searchCatalog(query).take(5).toList()
+        : const <({CatalogProduct product, CatalogCategory category})>[];
     return AlertDialog(
       title: const Text('제품 추가'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TextField(
-              key: const Key('nameField'),
-              controller: _nameController,
-              decoration: InputDecoration(
-                labelText: '제품 이름',
-                border: const OutlineInputBorder(),
-                errorText: _error,
+      content: SizedBox(
+        width: 360,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                key: const Key('nameField'),
+                controller: _nameController,
+                onChanged: _onNameChanged,
+                decoration: InputDecoration(
+                  labelText: '제품 이름',
+                  hintText: '예: 오메가3',
+                  border: const OutlineInputBorder(),
+                  errorText: _error,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final category in const ['화장품', '영양제'])
-                  ChoiceChip(
-                    label: Text(category),
-                    selected: _category == category,
-                    onSelected: (_) => setState(() => _category = category),
-                  ),
+              if (suggestions.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                const Text(
+                  '등록된 제품에서 골라 보세요',
+                  style: TextStyle(color: mutedTextColor, fontSize: 12),
+                ),
+                for (final hit in suggestions) _buildSuggestion(hit),
               ],
-            ),
-          ],
+              const SizedBox(height: 12),
+              if (selected != null)
+                _buildSelected(selected)
+              else
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final category in const ['화장품', '영양제'])
+                      ChoiceChip(
+                        label: Text(category),
+                        selected: _category == category,
+                        onSelected: (_) => setState(() => _category = category),
+                      ),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
       actions: [
