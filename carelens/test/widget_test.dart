@@ -11,6 +11,16 @@ void useTallScreen(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+Future<void> openProfile(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text('내 프로필'),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -19,6 +29,7 @@ void main() {
     useTallScreen(tester);
     // Arrange: 제품이 0개인 상태로 앱을 연다.
     await tester.pumpWidget(const CareLensApp());
+    await openProfile(tester);
     expect(find.text('제품을 추가해 주세요'), findsOneWidget);
 
     // Act: 제품 추가 창에서 이름과 종류를 입력하고 추가를 누른다.
@@ -39,6 +50,7 @@ void main() {
   testWidgets('사례 2: 이름을 비운 채 추가하면 안내가 보이고 제품은 추가되지 않는다', (tester) async {
     // Arrange: 제품이 0개인 상태로 앱을 연다.
     await tester.pumpWidget(const CareLensApp());
+    await openProfile(tester);
 
     // Act: 제품 추가 창에서 이름을 비운 채 추가를 누른다.
     await tester.tap(find.byKey(const Key('openAddButton')));
@@ -85,6 +97,7 @@ void main() {
 
   testWidgets('홈 목록 카드에 기록이 없으면 가격 기록 없음이 표시된다', (tester) async {
     await tester.pumpWidget(const CareLensApp());
+    await openProfile(tester);
     await tester.tap(find.byKey(const Key('openAddButton')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('nameField')), '수분크림 50ml');
@@ -98,6 +111,7 @@ void main() {
   testWidgets('홈 목록 카드에 최저가와 판매처가 함께 표시된다', (tester) async {
     useTallScreen(tester);
     await tester.pumpWidget(const CareLensApp());
+    await openProfile(tester);
 
     await tester.tap(find.byKey(const Key('openAddButton')));
     await tester.pumpAndSettle();
@@ -159,6 +173,7 @@ void main() {
   testWidgets('잘못된 상품 주소는 저장되지 않고 안내 메시지를 보여준다', (tester) async {
     useTallScreen(tester);
     await tester.pumpWidget(const CareLensApp());
+    await openProfile(tester);
 
     await tester.tap(find.byKey(const Key('openAddButton')));
     await tester.pumpAndSettle();
@@ -195,6 +210,7 @@ void main() {
         },
       ),
     );
+    await openProfile(tester);
 
     await tester.tap(find.byKey(const Key('openAddButton')));
     await tester.pumpAndSettle();
@@ -238,6 +254,7 @@ void main() {
         },
       ),
     );
+    await openProfile(tester);
 
     await tester.tap(find.byKey(const Key('openAddButton')));
     await tester.pumpAndSettle();
@@ -267,6 +284,7 @@ void main() {
     await tester.pumpWidget(
       CareLensApp(urlLauncher: (_) async => throw Exception('launch failed')),
     );
+    await openProfile(tester);
 
     await tester.tap(find.byKey(const Key('openAddButton')));
     await tester.pumpAndSettle();
@@ -292,5 +310,150 @@ void main() {
     await tester.pump();
 
     expect(find.text('쇼핑몰 A 상품 주소를 열 수 없습니다'), findsOneWidget);
+  });
+
+  test('제품 이미지 주소는 JSON으로 저장되고 옛 데이터는 이미지 없이 복원된다', () {
+    final withImage = Product(
+      name: '비타민D',
+      category: '영양제',
+      imageUrl: 'https://example.com/vitd.png',
+    );
+    final restored = Product.fromJson(
+      jsonDecode(jsonEncode(withImage.toJson())) as Map<String, Object?>,
+    );
+    expect(restored.imageUrl, 'https://example.com/vitd.png');
+
+    const legacyJson = '{"name":"비타민C","category":"영양제","records":[]}';
+    final legacy = Product.fromJson(
+      jsonDecode(legacyJson) as Map<String, Object?>,
+    );
+    expect(legacy.imageUrl, isNull);
+  });
+
+  testWidgets('잘못된 이미지 주소는 추가되지 않고 안내 메시지를 보여준다', (tester) async {
+    useTallScreen(tester);
+    await tester.pumpWidget(const CareLensApp());
+    await openProfile(tester);
+
+    await tester.tap(find.byKey(const Key('openAddButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('nameField')), '수분크림 50ml');
+    await tester.enterText(
+      find.byKey(const Key('imageUrlField')),
+      'img.example.com/a.png',
+    );
+    await tester.tap(find.byKey(const Key('addButton')));
+    await tester.pump();
+
+    expect(
+      find.text('이미지 주소는 http:// 또는 https://로 시작해야 합니다'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('addButton')), findsOneWidget);
+    expect(find.text('제품을 추가해 주세요'), findsOneWidget);
+  });
+
+  testWidgets('판매처 검색 버튼은 제품 이름으로 각 사이트 검색 주소를 연다', (tester) async {
+    useTallScreen(tester);
+    final launchedUris = <Uri>[];
+    await tester.pumpWidget(
+      CareLensApp(
+        urlLauncher: (uri) async {
+          launchedUris.add(uri);
+          return true;
+        },
+      ),
+    );
+    await openProfile(tester);
+
+    await tester.tap(find.byKey(const Key('openAddButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('nameField')), '오메가3');
+    await tester.tap(find.byKey(const Key('addButton')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('오메가3'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('search_올리브영')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('search_쿠팡')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('search_아이허브')));
+    await tester.pump();
+
+    expect(launchedUris.map((uri) => uri.host), [
+      'www.oliveyoung.co.kr',
+      'www.coupang.com',
+      'kr.iherb.com',
+    ]);
+    expect(
+      launchedUris.map((uri) => uri.queryParameters.values.single).toSet(),
+      {'오메가3'},
+    );
+  });
+
+  testWidgets('홈에서 영양제와 화장품을 전환하면 카테고리가 바뀐다', (tester) async {
+    useTallScreen(tester);
+    await tester.pumpWidget(const CareLensApp());
+
+    expect(find.text('오메가3'), findsOneWidget);
+    expect(find.text('토너'), findsNothing);
+
+    await tester.tap(find.text('화장품'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('토너'), findsOneWidget);
+    expect(find.text('선크림'), findsOneWidget);
+    expect(find.text('오메가3'), findsNothing);
+  });
+
+  testWidgets('카테고리에서 제품을 고르면 판매 사이트 검색 버튼이 열린다', (tester) async {
+    useTallScreen(tester);
+    final launchedUris = <Uri>[];
+    await tester.pumpWidget(
+      CareLensApp(
+        urlLauncher: (uri) async {
+          launchedUris.add(uri);
+          return true;
+        },
+      ),
+    );
+
+    await tester.tap(find.text('오메가3'));
+    await tester.pumpAndSettle();
+    expect(find.text('rTG 오메가3 60캡슐'), findsOneWidget);
+
+    await tester.tap(find.text('rTG 오메가3 60캡슐'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('search_올리브영')));
+    await tester.pump();
+
+    expect(launchedUris.single.host, 'www.oliveyoung.co.kr');
+    expect(
+      launchedUris.single.queryParameters.values.single,
+      'rTG 오메가3 60캡슐',
+    );
+  });
+
+  testWidgets('프로필에서 제품을 삭제하면 목록에서 사라진다', (tester) async {
+    useTallScreen(tester);
+    await tester.pumpWidget(const CareLensApp());
+    await openProfile(tester);
+
+    await tester.tap(find.byKey(const Key('openAddButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('nameField')), '비타민C');
+    await tester.tap(find.byKey(const Key('addButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('비타민C'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('delete_비타민C')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirmDeleteButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('비타민C'), findsNothing);
+    expect(find.text('제품을 추가해 주세요'), findsOneWidget);
   });
 }

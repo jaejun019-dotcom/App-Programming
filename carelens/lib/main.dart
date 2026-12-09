@@ -56,10 +56,16 @@ class PriceRecord {
   };
 }
 
+String? _blankToNull(String? value) {
+  final trimmed = value?.trim();
+  return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+}
+
 class Product {
   Product({
     required this.name,
     required this.category,
+    this.imageUrl,
     List<PriceRecord>? records,
   }) : records = records ?? <PriceRecord>[];
 
@@ -69,6 +75,7 @@ class Product {
     return Product(
       name: json['name']! as String,
       category: json['category']! as String,
+      imageUrl: _blankToNull(json['image'] as String?),
       records: [
         for (final item in rawRecords)
           PriceRecord.fromJson(item! as Map<String, Object?>),
@@ -78,6 +85,9 @@ class Product {
 
   final String name;
   final String category;
+
+  /// Optional product photo address (`http://` or `https://`).
+  final String? imageUrl;
   final List<PriceRecord> records;
 
   PriceRecord? get lowest {
@@ -93,6 +103,7 @@ class Product {
   Map<String, Object?> toJson() => <String, Object?>{
     'name': name,
     'category': category,
+    if (imageUrl != null) 'image': imageUrl,
     'records': [for (final record in records) record.toJson()],
   };
 }
@@ -169,23 +180,428 @@ Future<bool> _defaultLaunchUrl(Uri uri) =>
 ///
 /// Returns `null` for blank input, the trimmed URL when valid, or an error
 /// message when invalid.
-({String? url, String? error}) _parseOptionalHttpUrl(String raw) {
+({String? url, String? error}) _parseOptionalHttpUrl(
+  String raw, {
+  String label = '상품 주소',
+}) {
   final trimmed = raw.trim();
   if (trimmed.isEmpty) return (url: null, error: null);
 
   final lower = trimmed.toLowerCase();
   if (!lower.startsWith('http://') && !lower.startsWith('https://')) {
-    return (url: null, error: '상품 주소는 http:// 또는 https://로 시작해야 합니다');
+    return (url: null, error: '$label는 http:// 또는 https://로 시작해야 합니다');
   }
 
   final uri = Uri.tryParse(trimmed);
   if (uri == null ||
       (uri.scheme != 'http' && uri.scheme != 'https') ||
       uri.host.isEmpty) {
-    return (url: null, error: '올바른 상품 주소를 입력해 주세요');
+    return (url: null, error: '올바른 $label를 입력해 주세요');
   }
 
   return (url: trimmed, error: null);
+}
+
+/// Shopping sites whose search pages can be opened for a product name.
+final List<({String label, Uri Function(String query) build})> shopSearchSites =
+    [
+      (
+        label: '올리브영',
+        build: (query) => Uri.https(
+          'www.oliveyoung.co.kr',
+          '/store/search/getSearchMain.do',
+          {'query': query},
+        ),
+      ),
+      (
+        label: '쿠팡',
+        build: (query) =>
+            Uri.https('www.coupang.com', '/np/search', {'q': query}),
+      ),
+      (
+        label: '아이허브',
+        build: (query) => Uri.https('kr.iherb.com', '/search', {'kw': query}),
+      ),
+    ];
+
+/// Card with buttons that open each shopping site's search page for [query].
+class ShopSearchCard extends StatelessWidget {
+  const ShopSearchCard({super.key, required this.query, this.urlLauncher});
+
+  final String query;
+  final UrlLauncher? urlLauncher;
+
+  Future<void> _open(BuildContext context, String label, Uri uri) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final launcher = urlLauncher ?? _defaultLaunchUrl;
+    var launched = false;
+    try {
+      launched = await launcher(uri);
+    } catch (_) {
+      launched = false;
+    }
+    if (!launched) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('$label 검색 페이지를 열 수 없습니다')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: cardDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            '사이트에서 가격 확인',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final site in shopSearchSites)
+                OutlinedButton(
+                  key: Key('search_${site.label}'),
+                  onPressed: () =>
+                      unawaited(_open(context, site.label, site.build(query))),
+                  child: Text(site.label),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A product type (for example omega-3 or toner) with example products.
+class CatalogCategory {
+  const CatalogCategory({
+    required this.name,
+    required this.group,
+    required this.items,
+  });
+
+  final String name;
+  final String group;
+  final List<String> items;
+}
+
+const List<String> catalogGroups = ['영양제', '화장품'];
+
+const List<CatalogCategory> catalogCategories = [
+  CatalogCategory(
+    name: '오메가3',
+    group: '영양제',
+    items: ['rTG 오메가3 60캡슐', 'EPA DHA 오메가3 1000mg', '식물성 오메가3 알지오일'],
+  ),
+  CatalogCategory(
+    name: '마그네슘',
+    group: '영양제',
+    items: ['마그네슘 400mg', '마그네슘 글리시네이트', '마그네슘 비타민B6'],
+  ),
+  CatalogCategory(
+    name: '유산균',
+    group: '영양제',
+    items: ['프로바이오틱스 유산균 30포', '생유산균 100억', '프리바이오틱스 유산균'],
+  ),
+  CatalogCategory(
+    name: '비타민D',
+    group: '영양제',
+    items: ['비타민D 2000IU', '비타민D3 5000IU', '비타민D K2'],
+  ),
+  CatalogCategory(
+    name: '멀티비타민',
+    group: '영양제',
+    items: ['종합비타민 90정', '남성 멀티비타민', '여성 멀티비타민'],
+  ),
+  CatalogCategory(
+    name: '토너',
+    group: '화장품',
+    items: ['진정 토너 200ml', '수분 토너 패드', '필링 토너'],
+  ),
+  CatalogCategory(
+    name: '에센스',
+    group: '화장품',
+    items: ['히알루론산 에센스', '비타민C 에센스', '나이아신아마이드 에센스'],
+  ),
+  CatalogCategory(
+    name: '크림',
+    group: '화장품',
+    items: ['수분크림 50ml', '장벽 크림', '시카 크림'],
+  ),
+  CatalogCategory(
+    name: '선크림',
+    group: '화장품',
+    items: ['선크림 SPF50+', '무기자차 선크림', '선스틱'],
+  ),
+];
+
+/// Bottom-tab shell with the catalog home and the profile of my products.
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key, this.urlLauncher});
+
+  final UrlLauncher? urlLauncher;
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _index,
+        children: [
+          CatalogHomePage(urlLauncher: widget.urlLauncher),
+          ProductListPage(urlLauncher: widget.urlLauncher),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (value) => setState(() => _index = value),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: '홈',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: '내 프로필',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Home screen: switch between supplements and cosmetics, pick a category.
+class CatalogHomePage extends StatefulWidget {
+  const CatalogHomePage({super.key, this.urlLauncher});
+
+  final UrlLauncher? urlLauncher;
+
+  @override
+  State<CatalogHomePage> createState() => _CatalogHomePageState();
+}
+
+class _CatalogHomePageState extends State<CatalogHomePage> {
+  String _group = catalogGroups.first;
+
+  Widget _buildCategoryCard(CatalogCategory category) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => CategoryPage(
+                category: category,
+                urlLauncher: widget.urlLauncher,
+              ),
+            ),
+          ),
+          child: Ink(
+            padding: const EdgeInsets.all(16),
+            decoration: cardDecoration(),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        category.name,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '제품 ${category.items.length}개',
+                        style: const TextStyle(
+                          color: mutedTextColor,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: mutedTextColor),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final categories = [
+      for (final category in catalogCategories)
+        if (category.group == _group) category,
+    ];
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: tealColor,
+        foregroundColor: Colors.white,
+        title: const Row(
+          children: [
+            Icon(Icons.grid_view_rounded),
+            SizedBox(width: 8),
+            Text('CareLens'),
+          ],
+        ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                segments: [
+                  for (final group in catalogGroups)
+                    ButtonSegment<String>(value: group, label: Text(group)),
+                ],
+                selected: {_group},
+                onSelectionChanged: (selected) =>
+                    setState(() => _group = selected.first),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: ListView(
+                children: [
+                  for (final category in categories)
+                    _buildCategoryCard(category),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Lists the example products of one [CatalogCategory].
+class CategoryPage extends StatelessWidget {
+  const CategoryPage({super.key, required this.category, this.urlLauncher});
+
+  final CatalogCategory category;
+  final UrlLauncher? urlLauncher;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: tealColor,
+        foregroundColor: Colors.white,
+        title: Text(category.name),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          for (final item in category.items)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => CatalogItemPage(
+                        name: item,
+                        categoryName: category.name,
+                        urlLauncher: urlLauncher,
+                      ),
+                    ),
+                  ),
+                  child: Ink(
+                    padding: const EdgeInsets.all(16),
+                    decoration: cardDecoration(),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            item,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right, color: mutedTextColor),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shows one example product with buttons to search it on shopping sites.
+class CatalogItemPage extends StatelessWidget {
+  const CatalogItemPage({
+    super.key,
+    required this.name,
+    required this.categoryName,
+    this.urlLauncher,
+  });
+
+  final String name;
+  final String categoryName;
+  final UrlLauncher? urlLauncher;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: greenColor,
+        foregroundColor: Colors.white,
+        title: Text(categoryName),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(14),
+            decoration: cardDecoration(),
+            child: Text(
+              name,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+          ),
+          ShopSearchCard(query: name, urlLauncher: urlLauncher),
+          const Text(
+            '사이트에서 구매한 뒤에는 내 프로필에서 제품과 가격을 기록하세요',
+            style: TextStyle(color: mutedTextColor, fontSize: 13),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class CareLensApp extends StatelessWidget {
@@ -203,7 +619,52 @@ class CareLensApp extends StatelessWidget {
         scaffoldBackgroundColor: backgroundColor,
         useMaterial3: true,
       ),
-      home: ProductListPage(urlLauncher: urlLauncher),
+      home: HomeShell(urlLauncher: urlLauncher),
+    );
+  }
+}
+
+/// Shows a product photo, or its first letter when there is no usable photo.
+class ProductImage extends StatelessWidget {
+  const ProductImage({super.key, required this.product, this.size = 44});
+
+  final Product product;
+  final double size;
+
+  Widget _buildFallback() {
+    final isSupplement = product.category == '영양제';
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: isSupplement ? const Color(0xFFDDF1EE) : const Color(0xFFFBE3DF),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        String.fromCharCode(product.name.runes.first),
+        style: TextStyle(
+          color: isSupplement ? tealColor : redColor,
+          fontSize: size * 0.4,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final url = product.imageUrl;
+    if (url == null) return _buildFallback();
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Image.network(
+        url,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _buildFallback(),
+      ),
     );
   }
 }
@@ -308,9 +769,37 @@ class _ProductListPageState extends State<ProductListPage> {
     setState(() {});
   }
 
+  Future<void> _deleteProduct(Product product) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('제품 삭제'),
+        content: Text('${product.name}과(와) 가격 기록을 삭제할까요?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('취소'),
+          ),
+          FilledButton(
+            key: const Key('confirmDeleteButton'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('삭제'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (confirmed != true) return;
+    setState(() {
+      _hasMutatedBeforeLoad = true;
+      _products.remove(product);
+    });
+    await _storage.save(_products);
+    if (!mounted) return;
+  }
+
   Widget _buildCard(Product product) {
     final lowest = product.lowest;
-    final bool isSupplement = product.category == '영양제';
     final String summary = lowest == null
         ? '가격 기록 없음'
         : '최저 ${formatWon(lowest.price)} · ${lowest.shop}';
@@ -326,25 +815,7 @@ class _ProductListPageState extends State<ProductListPage> {
             decoration: cardDecoration(),
             child: Row(
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: isSupplement
-                        ? const Color(0xFFDDF1EE)
-                        : const Color(0xFFFBE3DF),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    String.fromCharCode(product.name.runes.first),
-                    style: TextStyle(
-                      color: isSupplement ? tealColor : redColor,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+                ProductImage(product: product),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -370,6 +841,12 @@ class _ProductListPageState extends State<ProductListPage> {
                     ],
                   ),
                 ),
+                IconButton(
+                  key: Key('delete_${product.name}'),
+                  tooltip: '삭제',
+                  icon: const Icon(Icons.delete_outline, color: mutedTextColor),
+                  onPressed: () => unawaited(_deleteProduct(product)),
+                ),
               ],
             ),
           ),
@@ -386,9 +863,9 @@ class _ProductListPageState extends State<ProductListPage> {
         foregroundColor: Colors.white,
         title: const Row(
           children: [
-            Icon(Icons.grid_view_rounded),
+            Icon(Icons.person_outline),
             SizedBox(width: 8),
-            Text('내 제품'),
+            Text('내 프로필'),
           ],
         ),
       ),
@@ -437,54 +914,76 @@ class AddProductDialog extends StatefulWidget {
 
 class _AddProductDialogState extends State<AddProductDialog> {
   final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _imageController = TextEditingController();
   String _category = '화장품';
   String? _error;
+  String? _imageError;
 
   @override
   void dispose() {
     _nameController.dispose();
+    _imageController.dispose();
     super.dispose();
   }
 
   void _save() {
     final name = _nameController.text.trim();
-    if (name.isEmpty) {
-      setState(() => _error = '제품 이름을 입력해 주세요');
+    final image = _parseOptionalHttpUrl(_imageController.text, label: '이미지 주소');
+    if (name.isEmpty || image.error != null) {
+      setState(() {
+        _error = name.isEmpty ? '제품 이름을 입력해 주세요' : null;
+        _imageError = image.error;
+      });
       return;
     }
-    Navigator.of(context).pop(Product(name: name, category: _category));
+    Navigator.of(
+      context,
+    ).pop(Product(name: name, category: _category, imageUrl: image.url));
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('제품 추가'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextField(
-            key: const Key('nameField'),
-            controller: _nameController,
-            decoration: InputDecoration(
-              labelText: '제품 이름',
-              border: const OutlineInputBorder(),
-              errorText: _error,
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              key: const Key('nameField'),
+              controller: _nameController,
+              decoration: InputDecoration(
+                labelText: '제품 이름',
+                border: const OutlineInputBorder(),
+                errorText: _error,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final category in const ['화장품', '영양제'])
-                ChoiceChip(
-                  label: Text(category),
-                  selected: _category == category,
-                  onSelected: (_) => setState(() => _category = category),
-                ),
-            ],
-          ),
-        ],
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('imageUrlField'),
+              controller: _imageController,
+              keyboardType: TextInputType.url,
+              decoration: InputDecoration(
+                labelText: '제품 이미지 주소 (선택)',
+                border: const OutlineInputBorder(),
+                errorText: _imageError,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final category in const ['화장품', '영양제'])
+                  ChoiceChip(
+                    label: Text(category),
+                    selected: _category == category,
+                    onSelected: (_) => setState(() => _category = category),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
       actions: [
         TextButton(
@@ -653,28 +1152,40 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(14),
                     decoration: cardDecoration(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
                       children: [
-                        CategoryChip(category: product.category),
-                        const SizedBox(height: 4),
-                        Text(
-                          product.name,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          summary,
-                          style: const TextStyle(
-                            color: mutedTextColor,
-                            fontSize: 13,
+                        ProductImage(product: product, size: 56),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              CategoryChip(category: product.category),
+                              const SizedBox(height: 4),
+                              Text(
+                                product.name,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                summary,
+                                style: const TextStyle(
+                                  color: mutedTextColor,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
+                  ),
+                  ShopSearchCard(
+                    query: product.name,
+                    urlLauncher: widget.urlLauncher,
                   ),
                   for (final record in product.records)
                     _buildRecordRow(record, identical(record, lowest)),
