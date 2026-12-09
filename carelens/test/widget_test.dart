@@ -32,11 +32,10 @@ void main() {
     await openProfile(tester);
     expect(find.text('제품을 추가해 주세요'), findsOneWidget);
 
-    // Act: 제품 추가 창에서 이름과 종류를 입력하고 추가를 누른다.
+    // Act: 제품 추가 창에서 이름을 입력하고 추가를 누른다. 종류는 등록된 제품에서 정해진다.
     await tester.tap(find.byKey(const Key('openAddButton')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('nameField')), '오메가3 60캡슐');
-    await tester.tap(find.text('영양제'));
     await tester.pump();
     await tester.tap(find.byKey(const Key('addButton')));
     await tester.pumpAndSettle();
@@ -553,5 +552,22 @@ void main() {
 
     expect(find.byKey(const Key('delete_식물성 알지오일 오메가3')), findsOneWidget);
     expect(find.textContaining('최저 20,700원 · 올리브영'), findsOneWidget);
+  });
+
+  testWidgets('등록되지 않은 이름이면 종류를 고르는 칩이 나오고 등록된 이름이면 나오지 않는다', (tester) async {
+    useTallScreen(tester);
+    await tester.pumpWidget(const CareLensApp());
+    await tester.pumpAndSettle();
+    await openProfile(tester);
+    await tester.tap(find.byKey(const Key('openAddButton')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('nameField')), '오메가3');
+    await tester.pumpAndSettle();
+    expect(find.byType(ChoiceChip), findsNothing);
+
+    await tester.enterText(find.byKey(const Key('nameField')), '내가만든제품');
+    await tester.pumpAndSettle();
+    expect(find.byType(ChoiceChip), findsNWidgets(2));
   });
 }

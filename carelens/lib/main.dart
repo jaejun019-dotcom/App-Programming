@@ -3348,7 +3348,11 @@ class _AddProductDialogState extends State<AddProductDialog> {
     }
     final selected = _selected;
     if (selected == null) {
-      Navigator.of(context).pop(Product(name: name, category: _category));
+      // A typed name that matches a registered product takes its category;
+      // only a name nobody has registered needs the category chosen by hand.
+      final hits = searchCatalog(name);
+      final category = hits.isEmpty ? _category : hits.first.category.group;
+      Navigator.of(context).pop(Product(name: name, category: category));
       return;
     }
     final price = int.tryParse(
@@ -3493,7 +3497,12 @@ class _AddProductDialogState extends State<AddProductDialog> {
               const SizedBox(height: 12),
               if (selected != null)
                 _buildSelected(selected)
-              else
+              else if (query.isNotEmpty && suggestions.isEmpty) ...[
+                const Text(
+                  '등록된 제품이 없어요. 종류를 골라 주세요',
+                  style: TextStyle(color: mutedTextColor, fontSize: 12),
+                ),
+                const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
                   children: [
@@ -3505,6 +3514,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
                       ),
                   ],
                 ),
+              ],
             ],
           ),
         ),
