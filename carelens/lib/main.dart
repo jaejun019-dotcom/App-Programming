@@ -913,8 +913,12 @@ class _AddPriceDialogState extends State<AddPriceDialog> {
           const SizedBox(height: 12),
           Row(
             children: [
-              Text('기록 날짜  ${dateString(_date)}', key: const Key('dateText')),
-              const Spacer(),
+              Expanded(
+                child: Text(
+                  '기록 날짜  ${dateString(_date)}',
+                  key: const Key('dateText'),
+                ),
+              ),
               TextButton(
                 key: const Key('dateButton'),
                 onPressed: _pickDate,

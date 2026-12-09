@@ -82,7 +82,7 @@ void main() {
     final cur = {for (final r in p.currentPrices()) r.shop: r.price};
     expect(cur['쿠팡'], 300);
     expect(cur['올리브영'], 400);
-    expect(p.lowest()!.shop, '올리브영');
+    expect(p.lowest()!.shop, '쿠팡');
     expect(Product(id: 2, name: 'y', category: '영양제').lowest(), isNull);
   });
 
@@ -127,7 +127,7 @@ void main() {
     // 검증: 빈 값, 0, 숫자가 아닌 값
     await tester.tap(find.byKey(const Key('addPriceButton')));
     await tester.pumpAndSettle();
-    expect(find.text(priceNotice), findsOneWidget);
+    expect(find.byKey(const Key('priceNotice')), findsOneWidget);
     for (final bad in ['', '0', 'abc']) {
       await tester.enterText(find.byKey(const Key('priceField')), bad);
       await tester.tap(find.byKey(const Key('savePrice')));
