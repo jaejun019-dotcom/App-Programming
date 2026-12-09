@@ -4688,27 +4688,29 @@ class _PurchaseRecordPageState extends State<PurchaseRecordPage> {
   late final TextEditingController _priceController = TextEditingController(
     text: widget.product.lowestOffer.price.toString(),
   );
-  final TextEditingController _urlController = TextEditingController();
   String? _error;
 
   @override
   void dispose() {
     _priceController.dispose();
-    _urlController.dispose();
     super.dispose();
   }
 
-  Future<void> _selectSite(String site) async {
+  void _selectSite(String site) {
     final offer = widget.product.offers.firstWhere((o) => o.site == site);
     setState(() {
       _site = site;
       _priceController.text = offer.price.toString();
       _error = null;
     });
-    // Choosing a site also opens that site, so the person can go and buy.
+  }
+
+  /// Opens the chosen site's page for this product.
+  Future<void> _openSite() async {
     final messenger = ScaffoldMessenger.of(context);
+    final offer = widget.product.offers.firstWhere((o) => o.site == _site);
     final direct = offer.url == null ? null : Uri.tryParse(offer.url!);
-    final search = shopSearchSites.firstWhere((s) => s.label == site);
+    final search = shopSearchSites.firstWhere((s) => s.label == _site);
     final launcher = widget.urlLauncher ?? _defaultLaunchUrl;
     var launched = false;
     try {
@@ -4717,7 +4719,9 @@ class _PurchaseRecordPageState extends State<PurchaseRecordPage> {
       launched = false;
     }
     if (!launched) {
-      messenger.showSnackBar(SnackBar(content: Text('$site 페이지를 열 수 없습니다')));
+      messenger.showSnackBar(
+        SnackBar(content: Text('$_site 페이지를 열 수 없습니다')),
+      );
     }
   }
 
@@ -4729,18 +4733,8 @@ class _PurchaseRecordPageState extends State<PurchaseRecordPage> {
       setState(() => _error = '0보다 큰 가격을 입력해 주세요');
       return;
     }
-    final urlCheck = _parseOptionalHttpUrl(_urlController.text);
-    if (urlCheck.error != null) {
-      setState(() => _error = urlCheck.error);
-      return;
-    }
     Navigator.of(context).pop(
-      PriceRecord(
-        shop: _site,
-        price: price,
-        date: DateTime.now(),
-        url: urlCheck.url,
-      ),
+      PriceRecord(shop: _site, price: price, date: DateTime.now()),
     );
   }
 
@@ -4808,14 +4802,19 @@ class _PurchaseRecordPageState extends State<PurchaseRecordPage> {
                   key: Key('purchaseShop_${offer.site}'),
                   label: Text(offer.site),
                   selected: _site == offer.site,
-                  onSelected: (_) => unawaited(_selectSite(offer.site)),
+                  onSelected: (_) => _selectSite(offer.site),
                 ),
             ],
           ),
-          const SizedBox(height: 6),
-          const Text(
-            '사이트를 누르면 그 사이트가 열려요',
-            style: TextStyle(color: mutedTextColor, fontSize: 12),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              key: const Key('purchaseOpenButton'),
+              onPressed: () => unawaited(_openSite()),
+              icon: const Icon(Icons.open_in_new, size: 18),
+              label: Text('$_site에서 제품 보러가기'),
+            ),
           ),
           const SizedBox(height: 16),
           const Text(
@@ -4840,31 +4839,6 @@ class _PurchaseRecordPageState extends State<PurchaseRecordPage> {
           const SizedBox(height: 6),
           const Text(
             '예시 가격을 채워 두었어요. 실제로 산 가격으로 고쳐 주세요.',
-            style: TextStyle(color: mutedTextColor, fontSize: 12),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            '상품 주소 (선택)',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            key: const Key('purchaseUrlField'),
-            controller: _urlController,
-            keyboardType: TextInputType.url,
-            decoration: InputDecoration(
-              hintText: '사이트에서 복사한 상품 주소',
-              filled: true,
-              fillColor: cardColor,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: borderColor),
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            '붙여 넣으면 내 프로필의 바로가기가 이 제품 페이지로 바로 연결돼요.',
             style: TextStyle(color: mutedTextColor, fontSize: 12),
           ),
           if (_error != null) ...[

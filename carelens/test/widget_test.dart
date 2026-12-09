@@ -604,7 +604,7 @@ void main() {
     }
   });
 
-  testWidgets('구매 기록 화면에서 사이트를 고르면 그 사이트가 열린다', (tester) async {
+  testWidgets('구매 기록 화면에서 사이트는 고르기만 하고 제품 보러가기를 눌러야 열린다', (tester) async {
     useTallScreen(tester);
     final opened = <Uri>[];
     await tester.pumpWidget(
@@ -628,7 +628,12 @@ void main() {
     await tester.tap(find.byKey(const Key('recent_rTG 오메가3 60캡슐')));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('purchaseUrlField')), findsNothing);
     await tester.tap(find.byKey(const Key('purchaseShop_쿠팡')));
+    await tester.pumpAndSettle();
+    expect(opened, isEmpty);
+
+    await tester.tap(find.byKey(const Key('purchaseOpenButton')));
     await tester.pumpAndSettle();
 
     expect(opened, hasLength(1));
