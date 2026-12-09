@@ -1,9 +1,22 @@
+import 'dart:convert';
+
 import 'package:carelens/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void useTallScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 1600);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+}
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
   testWidgets('사례 1: 이름과 종류를 입력해 추가하면 목록에 한 번 표시된다', (tester) async {
+    useTallScreen(tester);
     // Arrange: 제품이 0개인 상태로 앱을 연다.
     await tester.pumpWidget(const CareLensApp());
     expect(find.text('제품을 추가해 주세요'), findsOneWidget);
@@ -48,5 +61,236 @@ void main() {
 
     expect(product.lowest?.shop, '쇼핑몰 B');
     expect(product.lowest?.price, 24900);
+  });
+
+  test('제품과 가격 기록을 JSON으로 직렬화하고 복원할 수 있다', () {
+    final product = Product(name: '수분크림 50ml', category: '화장품');
+    product.records.addAll([
+      PriceRecord(shop: '쇼핑몰 A', price: 18900, date: DateTime(2026, 12, 1)),
+      PriceRecord(shop: '쇼핑몰 B', price: 15900, date: DateTime(2026, 12, 2)),
+    ]);
+
+    final encoded = jsonEncode(product.toJson());
+    final restored = Product.fromJson(
+      jsonDecode(encoded) as Map<String, Object?>,
+    );
+
+    expect(restored.name, '수분크림 50ml');
+    expect(restored.category, '화장품');
+    expect(restored.records, hasLength(2));
+    expect(restored.lowest?.shop, '쇼핑몰 B');
+    expect(restored.lowest?.price, 15900);
+    expect(restored.records.first.date, DateTime(2026, 12, 1));
+  });
+
+  testWidgets('홈 목록 카드에 기록이 없으면 가격 기록 없음이 표시된다', (tester) async {
+    await tester.pumpWidget(const CareLensApp());
+    await tester.tap(find.byKey(const Key('openAddButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('nameField')), '수분크림 50ml');
+    await tester.tap(find.byKey(const Key('addButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('수분크림 50ml'), findsOneWidget);
+    expect(find.text('가격 기록 없음'), findsOneWidget);
+  });
+
+  testWidgets('홈 목록 카드에 최저가와 판매처가 함께 표시된다', (tester) async {
+    useTallScreen(tester);
+    await tester.pumpWidget(const CareLensApp());
+
+    await tester.tap(find.byKey(const Key('openAddButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('nameField')), '수분크림 50ml');
+    await tester.tap(find.byKey(const Key('addButton')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('수분크림 50ml'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('recordButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('shopField')), '쇼핑몰 B');
+    await tester.enterText(find.byKey(const Key('priceField')), '18000');
+    await tester.tap(find.byKey(const Key('saveButton')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('recordButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('shopField')), '쇼핑몰 A');
+    await tester.enterText(find.byKey(const Key('priceField')), '15000');
+    await tester.tap(find.byKey(const Key('saveButton')));
+    await tester.pumpAndSettle();
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.text('최저 15,000원 · 쇼핑몰 A'), findsOneWidget);
+    expect(find.text('가격 기록 없음'), findsNothing);
+  });
+
+  test('주소가 없는 옛 JSON 기록과 주소가 있는 새 JSON 기록을 모두 복원한다', () {
+    const legacyJson =
+        '{"name":"비타민C","category":"영양제","records":[{"shop":"쇼핑몰 A","price":12000,"date":"2026-11-01T00:00:00.000"}]}';
+    final legacyProduct = Product.fromJson(
+      jsonDecode(legacyJson) as Map<String, Object?>,
+    );
+    expect(legacyProduct.records, hasLength(1));
+    expect(legacyProduct.records.first.url, isNull);
+
+    final withUrl = Product(
+      name: '비타민C',
+      category: '영양제',
+      records: [
+        PriceRecord(
+          shop: '쇼핑몰 B',
+          price: 11000,
+          date: DateTime(2026, 12, 1),
+          url: 'https://example.com/item/1',
+        ),
+      ],
+    );
+    final restoredWithUrl = Product.fromJson(
+      jsonDecode(jsonEncode(withUrl.toJson())) as Map<String, Object?>,
+    );
+    expect(restoredWithUrl.records.first.url, 'https://example.com/item/1');
+  });
+
+  testWidgets('잘못된 상품 주소는 저장되지 않고 안내 메시지를 보여준다', (tester) async {
+    useTallScreen(tester);
+    await tester.pumpWidget(const CareLensApp());
+
+    await tester.tap(find.byKey(const Key('openAddButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('nameField')), '수분크림 50ml');
+    await tester.tap(find.byKey(const Key('addButton')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('수분크림 50ml'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('recordButton')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('shopField')), '쇼핑몰 A');
+    await tester.enterText(find.byKey(const Key('priceField')), '15000');
+    await tester.enterText(
+      find.byKey(const Key('urlField')),
+      'shop.example.com/item',
+    );
+    await tester.tap(find.byKey(const Key('saveButton')));
+    await tester.pump();
+
+    expect(find.text('상품 주소는 http:// 또는 https://로 시작해야 합니다'), findsOneWidget);
+    expect(find.byKey(const Key('saveButton')), findsOneWidget);
+  });
+
+  testWidgets('주소를 입력해 기록하면 바로가기와 하단 바로 들어가기가 해당 주소를 연다', (tester) async {
+    useTallScreen(tester);
+    final launchedUris = <Uri>[];
+    await tester.pumpWidget(
+      CareLensApp(
+        urlLauncher: (uri) async {
+          launchedUris.add(uri);
+          return true;
+        },
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('openAddButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('nameField')), '수분크림 50ml');
+    await tester.tap(find.byKey(const Key('addButton')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('수분크림 50ml'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('recordButton')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('shopField')), '쇼핑몰 A');
+    await tester.enterText(find.byKey(const Key('priceField')), '15000');
+    await tester.enterText(
+      find.byKey(const Key('urlField')),
+      'https://shop.example.com/p/1',
+    );
+    await tester.tap(find.byKey(const Key('saveButton')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('바로가기'));
+    await tester.pump();
+    await tester.tap(find.text('쇼핑몰 A 바로 들어가기'));
+    await tester.pump();
+
+    expect(launchedUris, [
+      Uri.parse('https://shop.example.com/p/1'),
+      Uri.parse('https://shop.example.com/p/1'),
+    ]);
+  });
+
+  testWidgets('주소를 비우고 기록하면 바로가기 시 기존 안내 메시지를 보여준다', (tester) async {
+    useTallScreen(tester);
+    final launchedUris = <Uri>[];
+    await tester.pumpWidget(
+      CareLensApp(
+        urlLauncher: (uri) async {
+          launchedUris.add(uri);
+          return true;
+        },
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('openAddButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('nameField')), '수분크림 50ml');
+    await tester.tap(find.byKey(const Key('addButton')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('수분크림 50ml'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('recordButton')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('shopField')), '쇼핑몰 A');
+    await tester.enterText(find.byKey(const Key('priceField')), '15000');
+    await tester.tap(find.byKey(const Key('saveButton')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('바로가기'));
+    await tester.pump();
+
+    expect(launchedUris, isEmpty);
+    expect(find.text('쇼핑몰 A 바로가기는 다음 단계에서 연결합니다'), findsOneWidget);
+  });
+
+  testWidgets('링크 열기에 실패해도 앱이 죽지 않고 안내 메시지를 보여준다', (tester) async {
+    useTallScreen(tester);
+    await tester.pumpWidget(
+      CareLensApp(urlLauncher: (_) async => throw Exception('launch failed')),
+    );
+
+    await tester.tap(find.byKey(const Key('openAddButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('nameField')), '수분크림 50ml');
+    await tester.tap(find.byKey(const Key('addButton')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('수분크림 50ml'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('recordButton')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('shopField')), '쇼핑몰 A');
+    await tester.enterText(find.byKey(const Key('priceField')), '15000');
+    await tester.enterText(
+      find.byKey(const Key('urlField')),
+      'https://shop.example.com/fail',
+    );
+    await tester.tap(find.byKey(const Key('saveButton')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('바로가기'));
+    await tester.pump();
+
+    expect(find.text('쇼핑몰 A 상품 주소를 열 수 없습니다'), findsOneWidget);
   });
 }
