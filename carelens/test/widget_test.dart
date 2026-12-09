@@ -410,7 +410,9 @@ void main() {
   testWidgets('카테고리에는 제품 카드가 보이고 눌러서 사이트별 가격과 검색 버튼을 연다', (tester) async {
     useTallScreen(tester);
     final launchedUris = <Uri>[];
-    final product = catalogCategories.first.products.first;
+    final product = catalogCategories.first.products.firstWhere(
+      (item) => !item.real,
+    );
     await tester.pumpWidget(
       CareLensApp(
         urlLauncher: (uri) async {
@@ -685,6 +687,8 @@ void main() {
         },
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('화장품'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('토너'));
     await tester.pumpAndSettle();
