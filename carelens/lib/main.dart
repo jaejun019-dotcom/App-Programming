@@ -2261,6 +2261,72 @@ const List<CatalogCategory> catalogCategories = [
       ),
     ],
   ),
+  CatalogCategory(
+    name: '미스트',
+    group: '화장품',
+    products: [
+      CatalogProduct(
+        brand: '벨루아',
+        name: '수분 페이셜 미스트 100ml',
+        offers: [ShopOffer('올리브영', 10600, originalPrice: 11700), ShopOffer('쿠팡', 10500), ShopOffer('아이허브', 10900)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '진정 미스트 150ml',
+        offers: [ShopOffer('올리브영', 16900, originalPrice: 18700), ShopOffer('쿠팡', 15000), ShopOffer('아이허브', 14700)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '히알루론 미스트 120ml',
+        offers: [ShopOffer('올리브영', 9400, originalPrice: 10800), ShopOffer('쿠팡', 10400), ShopOffer('아이허브', 11100)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '장미 미스트 100ml',
+        offers: [ShopOffer('올리브영', 17900), ShopOffer('아이허브', 17000)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '시카 미스트 150ml',
+        offers: [ShopOffer('올리브영', 8200), ShopOffer('쿠팡', 8600), ShopOffer('아이허브', 8900, originalPrice: 9900)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '토닝 미스트 100ml',
+        offers: [ShopOffer('올리브영', 10100, originalPrice: 11000), ShopOffer('쿠팡', 9200)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '비타민 미스트 80ml',
+        offers: [ShopOffer('쿠팡', 15800), ShopOffer('아이허브', 17200)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '쿨링 미스트 200ml',
+        offers: [ShopOffer('올리브영', 8600, originalPrice: 9300), ShopOffer('쿠팡', 8700), ShopOffer('아이허브', 9600)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '선 미스트 SPF50 100ml',
+        offers: [ShopOffer('쿠팡', 8800, originalPrice: 9800)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '미네랄 미스트 300ml',
+        offers: [ShopOffer('올리브영', 12300), ShopOffer('쿠팡', 11500)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '세럼 미스트 60ml',
+        offers: [ShopOffer('올리브영', 14600), ShopOffer('쿠팡', 14400)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '메이크업 픽서 미스트 100ml',
+        offers: [ShopOffer('아이허브', 14100)],
+      ),
+    ],
+  ),
 ];
 
 /// Remembers which catalog products the person looked at most recently.
@@ -2990,6 +3056,7 @@ const Map<String, ArtKind> categoryArt = {
   '샴푸': ArtKind.pump,
   '헤어에센스': ArtKind.dropper,
   '틴트': ArtKind.lip,
+  '미스트': ArtKind.tonerBottle,
 };
 
 const List<Color> supplementTints = [
