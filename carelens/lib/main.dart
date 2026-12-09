@@ -11,13 +11,14 @@ void main() {
   runApp(const CareLensApp());
 }
 
-const Color tealColor = Color(0xFF1FA596);
-const Color redColor = Color(0xFFFF6B57);
-const Color greenColor = Color(0xFF2E9E69);
-const Color backgroundColor = Color(0xFF0B0D0E);
-const Color cardColor = Color(0xFF171A1C);
-const Color borderColor = Color(0xFF2A3033);
-const Color mutedTextColor = Color(0xFF9AA6A4);
+const Color tealColor = Color(0xFF0F9D8A);
+const Color redColor = Color(0xFFE5484D);
+const Color greenColor = Color(0xFF12A150);
+const Color inkColor = Color(0xFF191F28);
+const Color backgroundColor = Color(0xFFF4F6F8);
+const Color cardColor = Colors.white;
+const Color borderColor = Color(0xFFE8ECEF);
+const Color mutedTextColor = Color(0xFF8B95A1);
 
 class PriceRecord {
   const PriceRecord({
@@ -168,8 +169,11 @@ String formatWon(int value) {
 BoxDecoration cardDecoration({Color border = borderColor, double width = 1}) {
   return BoxDecoration(
     color: cardColor,
-    borderRadius: BorderRadius.circular(16),
+    borderRadius: BorderRadius.circular(18),
     border: Border.all(color: border, width: width),
+    boxShadow: const [
+      BoxShadow(color: Color(0x0D000000), blurRadius: 12, offset: Offset(0, 3)),
+    ],
   );
 }
 
@@ -2505,14 +2509,14 @@ class _CatalogHomePageState extends State<CatalogHomePage> {
                 },
               ),
         filled: true,
-        fillColor: cardColor,
-        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(vertical: 14),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(28),
           borderSide: const BorderSide(color: borderColor),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(28),
           borderSide: BorderSide(color: groupColor(_group), width: 1.5),
         ),
       ),
@@ -3292,13 +3296,30 @@ class CatalogProductCard extends StatelessWidget {
                     decoration: TextDecoration.lineThrough,
                   ),
                 ),
-              Text(
-                formatWon(lowest.price),
-                style: const TextStyle(
-                  color: redColor,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+              Row(
+                children: [
+                  if (originalPrice != null) ...[
+                    Text(
+                      '${discountPercent(lowest)}%',
+                      style: const TextStyle(
+                        color: redColor,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                  Expanded(
+                    child: Text(
+                      formatWon(lowest.price),
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 6),
               Wrap(
@@ -3638,20 +3659,47 @@ class CareLensApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       scrollBehavior: const DragScrollBehavior(),
       theme: ThemeData(
-        brightness: Brightness.dark,
+        brightness: Brightness.light,
         colorScheme: ColorScheme.fromSeed(
           seedColor: tealColor,
-          brightness: Brightness.dark,
-        ).copyWith(surface: backgroundColor),
+          brightness: Brightness.light,
+        ).copyWith(
+          primary: tealColor,
+          onPrimary: Colors.white,
+          surface: Colors.white,
+          onSurface: inkColor,
+        ),
         scaffoldBackgroundColor: backgroundColor,
         appBarTheme: const AppBarTheme(
           backgroundColor: backgroundColor,
-          foregroundColor: Colors.white,
+          foregroundColor: inkColor,
           surfaceTintColor: Colors.transparent,
+          scrolledUnderElevation: 0,
+          titleTextStyle: TextStyle(
+            color: inkColor,
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         navigationBarTheme: NavigationBarThemeData(
-          backgroundColor: const Color(0xFF111416),
-          indicatorColor: tealColor.withAlpha(90),
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          indicatorColor: tealColor.withAlpha(36),
+        ),
+        segmentedButtonTheme: SegmentedButtonThemeData(
+          style: ButtonStyle(
+            backgroundColor: WidgetStateProperty.resolveWith(
+              (states) => states.contains(WidgetState.selected)
+                  ? tealColor
+                  : Colors.white,
+            ),
+            foregroundColor: WidgetStateProperty.resolveWith(
+              (states) => states.contains(WidgetState.selected)
+                  ? Colors.white
+                  : mutedTextColor,
+            ),
+            side: const WidgetStatePropertyAll(BorderSide(color: borderColor)),
+          ),
         ),
         useMaterial3: true,
       ),
@@ -3689,14 +3737,14 @@ class PhoneFrame extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     if (width <= phoneWidth + 40) return child;
     return ColoredBox(
-      color: const Color(0xFF050606),
+      color: const Color(0xFFE6EAEE),
       child: Center(
         child: Container(
           width: phoneWidth,
           margin: const EdgeInsets.symmetric(vertical: 16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: const Color(0xFF3A4144), width: 6),
+            border: Border.all(color: const Color(0xFF222B33), width: 6),
           ),
           clipBehavior: Clip.antiAlias,
           child: MediaQuery.removePadding(
@@ -3759,8 +3807,8 @@ class CategoryChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isSupplement = category == '영양제';
     final Color background = isSupplement
-        ? const Color(0xFF12332F)
-        : const Color(0xFF3A1F1B);
+        ? const Color(0xFFDDF1EE)
+        : const Color(0xFFFDE8E5);
     final Color foreground = isSupplement ? tealColor : redColor;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -4536,7 +4584,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF14301F),
+                          color: const Color(0xFFDDF1E5),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
@@ -5022,7 +5070,7 @@ class _PriceRecordPageState extends State<PriceRecordPage> {
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF3A1F1B),
+                color: const Color(0xFFFDE8E5),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Text('쇼핑몰에서 확인한 가격을 직접 입력합니다'),
