@@ -5244,7 +5244,6 @@ class _PurchaseRecordPageState extends State<PurchaseRecordPage> {
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
-    final group = widget.category.group;
     return Scaffold(
       appBar: AppBar(title: const Text('구매 가격 기록')),
       body: ListView(
