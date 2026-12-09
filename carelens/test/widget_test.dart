@@ -420,7 +420,7 @@ void main() {
       ),
     );
 
-    expect(find.text('제품 10개'), findsWidgets);
+    expect(find.text('제품 12개'), findsWidgets);
     await tester.tap(find.text(catalogCategories.first.name));
     await tester.pumpAndSettle();
 
@@ -442,9 +442,9 @@ void main() {
     expect(launchedUris.single.queryParameters.values.single, product.name);
   });
 
-  test('모든 카테고리에는 예시 제품이 10개씩 있고 각 제품은 판매처가 하나 이상이다', () {
+  test('모든 카테고리에는 예시 제품이 12개씩 있고 각 제품은 판매처가 하나 이상이다', () {
     for (final category in catalogCategories) {
-      expect(category.products, hasLength(10), reason: category.name);
+      expect(category.products, hasLength(12), reason: category.name);
       for (final product in category.products) {
         expect(product.offers, isNotEmpty, reason: product.name);
       }
@@ -569,5 +569,36 @@ void main() {
     await tester.enterText(find.byKey(const Key('nameField')), '내가만든제품');
     await tester.pumpAndSettle();
     expect(find.byType(ChoiceChip), findsNWidgets(2));
+  });
+
+  testWidgets('사이트 가격 줄을 누르면 해당 사이트의 검색 페이지가 열린다', (tester) async {
+    useTallScreen(tester);
+    final opened = <Uri>[];
+    await tester.pumpWidget(
+      CareLensApp(
+        urlLauncher: (uri) async {
+          opened.add(uri);
+          return true;
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('오메가3'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('rTG 오메가3 60캡슐'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('offer_쿠팡')));
+    await tester.pump();
+
+    expect(opened, hasLength(1));
+    expect(opened.single.host, 'www.coupang.com');
+  });
+
+  test('카탈로그에는 카테고리가 그룹마다 15개씩 있다', () {
+    for (final group in catalogGroups) {
+      final count = catalogCategories.where((c) => c.group == group).length;
+      expect(count, 15, reason: group);
+    }
   });
 }

@@ -291,13 +291,18 @@ class ShopSearchCard extends StatelessWidget {
 
 /// One shopping site's example price for a [CatalogProduct].
 class ShopOffer {
-  const ShopOffer(this.site, this.price, {this.originalPrice});
+  const ShopOffer(this.site, this.price, {this.originalPrice, this.url});
 
   final String site;
   final int price;
 
   /// Price before a discount, shown struck through when present.
   final int? originalPrice;
+
+  /// Address of the exact product page on [site], when it is known.
+  ///
+  /// Without it the site's search page is opened instead.
+  final String? url;
 }
 
 /// An example product sold on one or more shopping sites.
@@ -396,6 +401,16 @@ const List<CatalogCategory> catalogCategories = [
         name: '프리미엄 오메가3 트리플',
         offers: [ShopOffer('아이허브', 36000)],
       ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '알래스카 오메가3 90캡슐',
+        offers: [ShopOffer('올리브영', 24700, originalPrice: 28300), ShopOffer('아이허브', 24900, originalPrice: 27800)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '오메가3 비타민D 듀얼 60캡슐',
+        offers: [ShopOffer('쿠팡', 20500, originalPrice: 23300)],
+      ),
     ],
   ),
   CatalogCategory(
@@ -451,6 +466,16 @@ const List<CatalogCategory> catalogCategories = [
         brand: '포레스타',
         name: '마그네슘 비타민D 복합',
         offers: [ShopOffer('아이허브', 25900)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '마그네슘 글리시네이트 120정',
+        offers: [ShopOffer('올리브영', 14700, originalPrice: 16300), ShopOffer('쿠팡', 13900, originalPrice: 15800), ShopOffer('아이허브', 15100)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '수면 케어 마그네슘 60정',
+        offers: [ShopOffer('올리브영', 26300, originalPrice: 29200), ShopOffer('쿠팡', 22900), ShopOffer('아이허브', 25000, originalPrice: 27700)],
       ),
     ],
   ),
@@ -508,6 +533,16 @@ const List<CatalogCategory> catalogCategories = [
         name: '고함량 유산균 200억',
         offers: [ShopOffer('아이허브', 40300)],
       ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '장건강 프로바이오틱스 60캡슐',
+        offers: [ShopOffer('쿠팡', 35800)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '락토바실러스 30포',
+        offers: [ShopOffer('올리브영', 30000, originalPrice: 34000), ShopOffer('쿠팡', 27900), ShopOffer('아이허브', 28100)],
+      ),
     ],
   ),
   CatalogCategory(
@@ -563,6 +598,16 @@ const List<CatalogCategory> catalogCategories = [
         brand: '모노리아',
         name: '비타민D 오메가3 복합',
         offers: [ShopOffer('아이허브', 21600)],
+      ),
+      CatalogProduct(
+        brand: '모노리아',
+        name: '비타민D3 5000IU 120캡슐',
+        offers: [ShopOffer('올리브영', 10500), ShopOffer('쿠팡', 9800, originalPrice: 10600), ShopOffer('아이허브', 11200)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '비타민D K2 90정',
+        offers: [ShopOffer('올리브영', 12400), ShopOffer('쿠팡', 12100, originalPrice: 13600), ShopOffer('아이허브', 11600)],
       ),
     ],
   ),
@@ -620,6 +665,16 @@ const List<CatalogCategory> catalogCategories = [
         name: '스트레스 멀티비타민 B군',
         offers: [ShopOffer('아이허브', 34600)],
       ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '남성 멀티비타민 90정',
+        offers: [ShopOffer('올리브영', 19200)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '여성 멀티비타민 90정',
+        offers: [ShopOffer('올리브영', 17600), ShopOffer('아이허브', 17300)],
+      ),
     ],
   ),
   CatalogCategory(
@@ -675,6 +730,16 @@ const List<CatalogCategory> catalogCategories = [
         brand: '소라넬',
         name: '어성초 토너 패드',
         offers: [ShopOffer('쿠팡', 24300)],
+      ),
+      CatalogProduct(
+        brand: '모노리아',
+        name: '약산성 토너 300ml',
+        offers: [ShopOffer('올리브영', 14200), ShopOffer('쿠팡', 13700)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '진정 토너패드 70매',
+        offers: [ShopOffer('올리브영', 14600), ShopOffer('쿠팡', 13800)],
       ),
     ],
   ),
@@ -732,6 +797,16 @@ const List<CatalogCategory> catalogCategories = [
         name: '수분 부스팅 에센스',
         offers: [ShopOffer('쿠팡', 33400)],
       ),
+      CatalogProduct(
+        brand: '모노리아',
+        name: '수분 에센스 100ml',
+        offers: [ShopOffer('올리브영', 23600), ShopOffer('쿠팡', 21800, originalPrice: 23900), ShopOffer('아이허브', 24200, originalPrice: 26900)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '퍼스트 에센스 150ml',
+        offers: [ShopOffer('올리브영', 25100), ShopOffer('쿠팡', 23500), ShopOffer('아이허브', 23300)],
+      ),
     ],
   ),
   CatalogCategory(
@@ -787,6 +862,16 @@ const List<CatalogCategory> catalogCategories = [
         brand: '세르뎀',
         name: '안티에이징 크림',
         offers: [ShopOffer('쿠팡', 30400)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '장벽 크림 50ml',
+        offers: [ShopOffer('아이허브', 25900)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '수분 젤크림 80ml',
+        offers: [ShopOffer('올리브영', 32400), ShopOffer('쿠팡', 30000), ShopOffer('아이허브', 35400)],
       ),
     ],
   ),
@@ -844,6 +929,16 @@ const List<CatalogCategory> catalogCategories = [
         name: '데일리 선로션 100ml',
         offers: [ShopOffer('쿠팡', 22800)],
       ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '무기자차 선크림 50ml',
+        offers: [ShopOffer('올리브영', 18500), ShopOffer('쿠팡', 17300), ShopOffer('아이허브', 16600, originalPrice: 18400)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '톤업 선크림 50ml',
+        offers: [ShopOffer('올리브영', 20300), ShopOffer('쿠팡', 22300)],
+      ),
     ],
   ),
   CatalogCategory(
@@ -899,6 +994,16 @@ const List<CatalogCategory> catalogCategories = [
         brand: '루미넬',
         name: '데일리 비타민C 200정',
         offers: [ShopOffer('쿠팡', 22800), ShopOffer('아이허브', 25800)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '비타민C 1000 200정',
+        offers: [ShopOffer('올리브영', 21300), ShopOffer('쿠팡', 19600), ShopOffer('아이허브', 19200)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '젤리 비타민C 30포',
+        offers: [ShopOffer('올리브영', 10700, originalPrice: 12200), ShopOffer('쿠팡', 11500), ShopOffer('아이허브', 12000, originalPrice: 13700)],
       ),
     ],
   ),
@@ -956,6 +1061,16 @@ const List<CatalogCategory> catalogCategories = [
         name: '고함량 루테인 180캡슐',
         offers: [ShopOffer('올리브영', 29400), ShopOffer('쿠팡', 33100, originalPrice: 37200), ShopOffer('아이허브', 29200, originalPrice: 32600)],
       ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '루테인 케어 눈영양제 60정',
+        offers: [ShopOffer('쿠팡', 30200), ShopOffer('아이허브', 30500)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '루테인 오메가 120캡슐',
+        offers: [ShopOffer('올리브영', 22500, originalPrice: 24800), ShopOffer('쿠팡', 24700)],
+      ),
     ],
   ),
   CatalogCategory(
@@ -1011,6 +1126,16 @@ const List<CatalogCategory> catalogCategories = [
         brand: '루미넬',
         name: '콜라겐 비오틴 120정',
         offers: [ShopOffer('쿠팡', 29200), ShopOffer('아이허브', 25200)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '콜라겐 부스터 30포',
+        offers: [ShopOffer('올리브영', 30600), ShopOffer('쿠팡', 30400, originalPrice: 32900), ShopOffer('아이허브', 30300, originalPrice: 33400)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '콜라겐 스킨 케어 60정',
+        offers: [ShopOffer('올리브영', 35200), ShopOffer('아이허브', 30800)],
       ),
     ],
   ),
@@ -1068,6 +1193,16 @@ const List<CatalogCategory> catalogCategories = [
         name: '밀크씨슬 분말 스틱',
         offers: [ShopOffer('올리브영', 25200, originalPrice: 27200), ShopOffer('쿠팡', 26400), ShopOffer('아이허브', 24400, originalPrice: 27200)],
       ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '밀크씨슬 간케어 플러스 60정',
+        offers: [ShopOffer('올리브영', 14400), ShopOffer('쿠팡', 15600, originalPrice: 17600)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '실리마린 프리미엄 90정',
+        offers: [ShopOffer('올리브영', 14800, originalPrice: 16400), ShopOffer('쿠팡', 15400)],
+      ),
     ],
   ),
   CatalogCategory(
@@ -1123,6 +1258,16 @@ const List<CatalogCategory> catalogCategories = [
         brand: '벨루아',
         name: '식물성 칼슘 120캡슐',
         offers: [ShopOffer('올리브영', 27600), ShopOffer('쿠팡', 26800)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '칼슘 D 120정',
+        offers: [ShopOffer('올리브영', 16500), ShopOffer('쿠팡', 18200, originalPrice: 20400), ShopOffer('아이허브', 17000)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '뼈엔 칼슘 마그네슘 90정',
+        offers: [ShopOffer('올리브영', 13700), ShopOffer('쿠팡', 12600, originalPrice: 14200), ShopOffer('아이허브', 11900)],
       ),
     ],
   ),
@@ -1180,6 +1325,16 @@ const List<CatalogCategory> catalogCategories = [
         name: '진정 클렌징 폼 180ml',
         offers: [ShopOffer('쿠팡', 19200), ShopOffer('아이허브', 16300, originalPrice: 18000)],
       ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '약산성 클렌징 오일 150ml',
+        offers: [ShopOffer('쿠팡', 18500, originalPrice: 20700), ShopOffer('아이허브', 17700)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '클렌징 티슈 60매',
+        offers: [ShopOffer('쿠팡', 12200)],
+      ),
     ],
   ),
   CatalogCategory(
@@ -1235,6 +1390,16 @@ const List<CatalogCategory> catalogCategories = [
         brand: '벨루아',
         name: '슬리핑 마스크 80ml',
         offers: [ShopOffer('아이허브', 14600)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '진정 마스크팩 20매',
+        offers: [ShopOffer('올리브영', 12100, originalPrice: 13500)],
+      ),
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '수분 앰플 마스크 10매',
+        offers: [ShopOffer('올리브영', 12300), ShopOffer('쿠팡', 12100, originalPrice: 13500), ShopOffer('아이허브', 11100)],
       ),
     ],
   ),
@@ -1292,6 +1457,16 @@ const List<CatalogCategory> catalogCategories = [
         name: '브라이트닝 앰플 30ml',
         offers: [ShopOffer('아이허브', 18500, originalPrice: 20100)],
       ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '시카 앰플 50ml',
+        offers: [ShopOffer('아이허브', 24400, originalPrice: 27400)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '히알루론 앰플 100ml',
+        offers: [ShopOffer('올리브영', 23900), ShopOffer('쿠팡', 24200)],
+      ),
     ],
   ),
   CatalogCategory(
@@ -1348,6 +1523,16 @@ const List<CatalogCategory> catalogCategories = [
         name: '저자극 립 세럼 8ml',
         offers: [ShopOffer('올리브영', 5500), ShopOffer('쿠팡', 5600), ShopOffer('아이허브', 5500)],
       ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '립 트리트먼트 12g',
+        offers: [ShopOffer('올리브영', 10600), ShopOffer('쿠팡', 11400, originalPrice: 12900), ShopOffer('아이허브', 10100)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '립 세럼 마스크 9g',
+        offers: [ShopOffer('올리브영', 8000, originalPrice: 9000), ShopOffer('아이허브', 9400, originalPrice: 10400)],
+      ),
     ],
   ),
   CatalogCategory(
@@ -1403,6 +1588,676 @@ const List<CatalogCategory> catalogCategories = [
         brand: '벨루아',
         name: '건성용 바디밤 200ml',
         offers: [ShopOffer('올리브영', 19500, originalPrice: 21600), ShopOffer('쿠팡', 17800, originalPrice: 19800), ShopOffer('아이허브', 19200, originalPrice: 21000)],
+      ),
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '보습 바디로션 500ml',
+        offers: [ShopOffer('올리브영', 25100), ShopOffer('쿠팡', 23000)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '수분 바디 젤 300ml',
+        offers: [ShopOffer('올리브영', 13800, originalPrice: 14900), ShopOffer('쿠팡', 12800), ShopOffer('아이허브', 12500)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '비타민B',
+    group: '영양제',
+    products: [
+      CatalogProduct(
+        brand: '포레스타',
+        name: '비타민B 콤플렉스 90정',
+        offers: [ShopOffer('올리브영', 20200, originalPrice: 23100), ShopOffer('쿠팡', 18700)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '활성 비타민B 60캡슐',
+        offers: [ShopOffer('쿠팡', 22300, originalPrice: 25100), ShopOffer('아이허브', 22500)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '고함량 비타민B 120정',
+        offers: [ShopOffer('쿠팡', 16300), ShopOffer('아이허브', 15600, originalPrice: 17500)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '비타민B 아연 60정',
+        offers: [ShopOffer('올리브영', 19600), ShopOffer('아이허브', 21100)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '메가도스 비타민B 100정',
+        offers: [ShopOffer('올리브영', 22900), ShopOffer('쿠팡', 20500)],
+      ),
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '액티브 B 컴플렉스 90캡슐',
+        offers: [ShopOffer('올리브영', 12900, originalPrice: 14400), ShopOffer('쿠팡', 11500), ShopOffer('아이허브', 12200)],
+      ),
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '비타민B12 메틸 60정',
+        offers: [ShopOffer('올리브영', 20500), ShopOffer('쿠팡', 21100), ShopOffer('아이허브', 19700)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '엽산 B 케어 90정',
+        offers: [ShopOffer('올리브영', 18600), ShopOffer('아이허브', 17600, originalPrice: 20000)],
+      ),
+      CatalogProduct(
+        brand: '모노리아',
+        name: '데일리 비타민B 180정',
+        offers: [ShopOffer('올리브영', 23400, originalPrice: 25300), ShopOffer('쿠팡', 21700, originalPrice: 24600), ShopOffer('아이허브', 24800, originalPrice: 27200)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '저자극 비타민B 60정',
+        offers: [ShopOffer('쿠팡', 21400), ShopOffer('아이허브', 21400)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '비타민B 마그네슘 90정',
+        offers: [ShopOffer('올리브영', 14800)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '포커스 비타민B 60캡슐',
+        offers: [ShopOffer('올리브영', 19800), ShopOffer('쿠팡', 19300, originalPrice: 21400)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '홍삼',
+    group: '영양제',
+    products: [
+      CatalogProduct(
+        brand: '아델핀',
+        name: '6년근 홍삼정 스틱 30포',
+        offers: [ShopOffer('올리브영', 51200, originalPrice: 56000), ShopOffer('쿠팡', 56900)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '홍삼 농축액 240g',
+        offers: [ShopOffer('올리브영', 64300), ShopOffer('쿠팡', 55000), ShopOffer('아이허브', 62400)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '홍삼 침출액 20병',
+        offers: [ShopOffer('올리브영', 45100), ShopOffer('아이허브', 49200)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '홍삼 캡슐 90정',
+        offers: [ShopOffer('쿠팡', 33900), ShopOffer('아이허브', 33200)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '홍삼 젤리 30포',
+        offers: [ShopOffer('올리브영', 42200)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '어린이 홍삼 스틱 30포',
+        offers: [ShopOffer('쿠팡', 58300), ShopOffer('아이허브', 55000)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '진세노사이드 홍삼 60정',
+        offers: [ShopOffer('올리브영', 53000), ShopOffer('쿠팡', 46300), ShopOffer('아이허브', 47300, originalPrice: 51800)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '홍삼 콜라겐 30포',
+        offers: [ShopOffer('올리브영', 55100), ShopOffer('쿠팡', 60400, originalPrice: 65700)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '홍삼 분말 스틱 60포',
+        offers: [ShopOffer('올리브영', 61500), ShopOffer('쿠팡', 60600, originalPrice: 68600), ShopOffer('아이허브', 55300)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '데일리 홍삼 앰플 10병',
+        offers: [ShopOffer('올리브영', 52100), ShopOffer('쿠팡', 49200)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '홍삼 비타민 60정',
+        offers: [ShopOffer('아이허브', 31900)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '한뿌리 홍삼 스틱 30포',
+        offers: [ShopOffer('올리브영', 32600, originalPrice: 35800), ShopOffer('쿠팡', 29600), ShopOffer('아이허브', 34000)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '코엔자임Q10',
+    group: '영양제',
+    products: [
+      CatalogProduct(
+        brand: '포레스타',
+        name: '코엔자임Q10 100mg 60캡슐',
+        offers: [ShopOffer('올리브영', 38000), ShopOffer('쿠팡', 33600, originalPrice: 37400)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '유비퀴놀 코큐텐 30캡슐',
+        offers: [ShopOffer('쿠팡', 26100, originalPrice: 29400)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '고함량 코큐텐 90캡슐',
+        offers: [ShopOffer('올리브영', 36800, originalPrice: 40500), ShopOffer('쿠팡', 37500), ShopOffer('아이허브', 36300)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '코큐텐 오메가3 60캡슐',
+        offers: [ShopOffer('올리브영', 22400), ShopOffer('쿠팡', 19600, originalPrice: 21300), ShopOffer('아이허브', 20900)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '코큐텐 비타민E 60캡슐',
+        offers: [ShopOffer('올리브영', 36800, originalPrice: 41200)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '항산화 코큐텐 120캡슐',
+        offers: [ShopOffer('올리브영', 25500), ShopOffer('쿠팡', 28600), ShopOffer('아이허브', 25700)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '수용성 코큐텐 60정',
+        offers: [ShopOffer('올리브영', 36400), ShopOffer('쿠팡', 40300, originalPrice: 45200)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '코큐텐 마그네슘 60캡슐',
+        offers: [ShopOffer('올리브영', 30400, originalPrice: 33800)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '데일리 코큐텐 90정',
+        offers: [ShopOffer('올리브영', 21600, originalPrice: 23700), ShopOffer('아이허브', 22600)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '프리미엄 코큐텐 60캡슐',
+        offers: [ShopOffer('쿠팡', 28400, originalPrice: 31000)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '코큐텐 루테인 90캡슐',
+        offers: [ShopOffer('올리브영', 30300), ShopOffer('쿠팡', 30500), ShopOffer('아이허브', 30700)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '액티브 코큐텐 180캡슐',
+        offers: [ShopOffer('올리브영', 26300), ShopOffer('쿠팡', 25400), ShopOffer('아이허브', 25900)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '글루코사민',
+    group: '영양제',
+    products: [
+      CatalogProduct(
+        brand: '노바리프',
+        name: '글루코사민 콘드로이틴 120정',
+        offers: [ShopOffer('올리브영', 24300), ShopOffer('쿠팡', 22700, originalPrice: 25100), ShopOffer('아이허브', 24400)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '관절 케어 MSM 90정',
+        offers: [ShopOffer('올리브영', 38000), ShopOffer('아이허브', 43900, originalPrice: 50000)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '보스웰리아 관절 60정',
+        offers: [ShopOffer('올리브영', 48100), ShopOffer('쿠팡', 45300), ShopOffer('아이허브', 46900)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '글루코사민 1500mg 180정',
+        offers: [ShopOffer('올리브영', 42200, originalPrice: 47400), ShopOffer('쿠팡', 44700, originalPrice: 50700), ShopOffer('아이허브', 41500, originalPrice: 45100)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '관절 연골 케어 60정',
+        offers: [ShopOffer('올리브영', 21500, originalPrice: 23800), ShopOffer('쿠팡', 20700, originalPrice: 23300), ShopOffer('아이허브', 24100)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '초록입홍합 관절 60캡슐',
+        offers: [ShopOffer('쿠팡', 43900), ShopOffer('아이허브', 45400)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: 'N-아세틸 글루코사민 90정',
+        offers: [ShopOffer('올리브영', 27900), ShopOffer('쿠팡', 29800, originalPrice: 33200), ShopOffer('아이허브', 28600)],
+      ),
+      CatalogProduct(
+        brand: '모노리아',
+        name: '관절 칼슘 120정',
+        offers: [ShopOffer('올리브영', 20000)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '콘드로이친 MSM 180정',
+        offers: [ShopOffer('올리브영', 31200), ShopOffer('쿠팡', 32600), ShopOffer('아이허브', 32300, originalPrice: 36300)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '데일리 관절 케어 60정',
+        offers: [ShopOffer('쿠팡', 23500), ShopOffer('아이허브', 26200, originalPrice: 29000)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '무릎 케어 글루코사민 90정',
+        offers: [ShopOffer('올리브영', 22700), ShopOffer('쿠팡', 24000, originalPrice: 25900), ShopOffer('아이허브', 23700, originalPrice: 26700)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '관절 오메가 60캡슐',
+        offers: [ShopOffer('올리브영', 39000), ShopOffer('아이허브', 39400, originalPrice: 44200)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '프로틴',
+    group: '영양제',
+    products: [
+      CatalogProduct(
+        brand: '노바리프',
+        name: '웨이 프로틴 1kg 초코맛',
+        offers: [ShopOffer('올리브영', 33200), ShopOffer('쿠팡', 35900)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '분리유청 프로틴 2lb',
+        offers: [ShopOffer('올리브영', 40600), ShopOffer('쿠팡', 44700), ShopOffer('아이허브', 44100, originalPrice: 48400)],
+      ),
+      CatalogProduct(
+        brand: '모노리아',
+        name: '식물성 프로틴 900g',
+        offers: [ShopOffer('아이허브', 42600)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '프로틴 바 12개입',
+        offers: [ShopOffer('올리브영', 34800), ShopOffer('쿠팡', 35500)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '프로틴 쉐이크 14포',
+        offers: [ShopOffer('아이허브', 44100)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: 'BCAA 아미노산 300g',
+        offers: [ShopOffer('올리브영', 36100), ShopOffer('쿠팡', 41900), ShopOffer('아이허브', 40400, originalPrice: 46200)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '근육 케어 프로틴 2kg',
+        offers: [ShopOffer('올리브영', 25100)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '저당 프로틴 파우더 750g',
+        offers: [ShopOffer('올리브영', 28000), ShopOffer('쿠팡', 26800, originalPrice: 29000), ShopOffer('아이허브', 27700, originalPrice: 31100)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '락토프리 프로틴 1kg',
+        offers: [ShopOffer('올리브영', 42800)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '프로틴 요거트 파우더 500g',
+        offers: [ShopOffer('쿠팡', 54100), ShopOffer('아이허브', 53000)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '단백질 음료 24팩',
+        offers: [ShopOffer('올리브영', 28900)],
+      ),
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '여성용 프로틴 500g',
+        offers: [ShopOffer('올리브영', 35500), ShopOffer('쿠팡', 33600), ShopOffer('아이허브', 38100)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '아이크림',
+    group: '화장품',
+    products: [
+      CatalogProduct(
+        brand: '아델핀',
+        name: '펩타이드 아이크림 30ml',
+        offers: [ShopOffer('올리브영', 26800), ShopOffer('쿠팡', 25400), ShopOffer('아이허브', 26500)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '레티놀 아이크림 20ml',
+        offers: [ShopOffer('올리브영', 37100), ShopOffer('쿠팡', 34000)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '카페인 아이패치 60매',
+        offers: [ShopOffer('올리브영', 25200, originalPrice: 28200), ShopOffer('아이허브', 28000)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '탄력 아이 세럼 15ml',
+        offers: [ShopOffer('올리브영', 23400), ShopOffer('아이허브', 25400, originalPrice: 27700)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '수분 아이크림 25ml',
+        offers: [ShopOffer('아이허브', 28000)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '다크서클 아이크림 15ml',
+        offers: [ShopOffer('쿠팡', 38600, originalPrice: 43100)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '시카 아이밤 10g',
+        offers: [ShopOffer('올리브영', 33200), ShopOffer('쿠팡', 34900), ShopOffer('아이허브', 33300, originalPrice: 35900)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '브라이트닝 아이 세럼 20ml',
+        offers: [ShopOffer('올리브영', 24800), ShopOffer('쿠팡', 23700), ShopOffer('아이허브', 27100, originalPrice: 30800)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '주름 케어 아이크림 30ml',
+        offers: [ShopOffer('올리브영', 33200), ShopOffer('쿠팡', 32400, originalPrice: 36400), ShopOffer('아이허브', 35300)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '쿨링 아이 스틱 7g',
+        offers: [ShopOffer('올리브영', 30900), ShopOffer('쿠팡', 27000), ShopOffer('아이허브', 28300, originalPrice: 30900)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '나이트 아이 마스크 30매',
+        offers: [ShopOffer('올리브영', 23700, originalPrice: 25700)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '히알루론 아이젤 25ml',
+        offers: [ShopOffer('쿠팡', 29000, originalPrice: 32100), ShopOffer('아이허브', 27900)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '쿠션',
+    group: '화장품',
+    products: [
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '커버 쿠션 15g 본품+리필',
+        offers: [ShopOffer('올리브영', 25300, originalPrice: 28200), ShopOffer('아이허브', 22200, originalPrice: 25300)],
+      ),
+      CatalogProduct(
+        brand: '모노리아',
+        name: '글로우 쿠션 13호',
+        offers: [ShopOffer('올리브영', 17300, originalPrice: 19400), ShopOffer('쿠팡', 17600, originalPrice: 20200), ShopOffer('아이허브', 19400)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '세미매트 쿠션 21호',
+        offers: [ShopOffer('아이허브', 22200)],
+      ),
+      CatalogProduct(
+        brand: '모노리아',
+        name: '톤업 쿠션 15g',
+        offers: [ShopOffer('아이허브', 20200)],
+      ),
+      CatalogProduct(
+        brand: '모노리아',
+        name: '촉촉 쿠션 15g 리필',
+        offers: [ShopOffer('올리브영', 31100), ShopOffer('쿠팡', 32700), ShopOffer('아이허브', 36300)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '파운데이션 쿠션 SPF50',
+        offers: [ShopOffer('올리브영', 32800, originalPrice: 36800), ShopOffer('쿠팡', 28200, originalPrice: 30800)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '피부 보정 쿠션 23호',
+        offers: [ShopOffer('올리브영', 15900), ShopOffer('아이허브', 16500)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '수분 쿠션 15g',
+        offers: [ShopOffer('아이허브', 21100)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '저자극 쿠션 13호',
+        offers: [ShopOffer('쿠팡', 21500), ShopOffer('아이허브', 23200, originalPrice: 25100)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '블러 쿠션 15g',
+        offers: [ShopOffer('아이허브', 19900, originalPrice: 22800)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '롱웨어 쿠션 21호',
+        offers: [ShopOffer('올리브영', 23700), ShopOffer('쿠팡', 25200), ShopOffer('아이허브', 23500)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '핑크 톤 쿠션 15g',
+        offers: [ShopOffer('올리브영', 16800), ShopOffer('쿠팡', 17900)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '샴푸',
+    group: '화장품',
+    products: [
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '약산성 샴푸 500ml',
+        offers: [ShopOffer('올리브영', 19200), ShopOffer('쿠팡', 19700, originalPrice: 22400), ShopOffer('아이허브', 17800, originalPrice: 20100)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '탈모 증상 케어 샴푸 400ml',
+        offers: [ShopOffer('쿠팡', 20200), ShopOffer('아이허브', 19500, originalPrice: 21500)],
+      ),
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '두피 쿨링 샴푸 500ml',
+        offers: [ShopOffer('쿠팡', 21300, originalPrice: 23000)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '단백질 샴푸 300ml',
+        offers: [ShopOffer('아이허브', 14900)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '볼륨 샴푸 520ml',
+        offers: [ShopOffer('올리브영', 19500), ShopOffer('쿠팡', 20600), ShopOffer('아이허브', 20300, originalPrice: 23300)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '지성 두피 샴푸 500ml',
+        offers: [ShopOffer('아이허브', 9600, originalPrice: 10800)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '민감 두피 샴푸 400ml',
+        offers: [ShopOffer('올리브영', 13400), ShopOffer('쿠팡', 14700)],
+      ),
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '손상 케어 샴푸 500ml',
+        offers: [ShopOffer('올리브영', 19100), ShopOffer('쿠팡', 20700)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '비듬 케어 샴푸 400ml',
+        offers: [ShopOffer('올리브영', 14100), ShopOffer('쿠팡', 14700, originalPrice: 16700), ShopOffer('아이허브', 14700)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '헤어 트리트먼트 250ml',
+        offers: [ShopOffer('올리브영', 13000), ShopOffer('쿠팡', 12500), ShopOffer('아이허브', 13500)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '무실리콘 샴푸 500ml',
+        offers: [ShopOffer('쿠팡', 12200, originalPrice: 13700), ShopOffer('아이허브', 12600)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '컨디셔너 500ml',
+        offers: [ShopOffer('올리브영', 10500), ShopOffer('아이허브', 10400)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '헤어에센스',
+    group: '화장품',
+    products: [
+      CatalogProduct(
+        brand: '하이엘',
+        name: '헤어 오일 에센스 100ml',
+        offers: [ShopOffer('올리브영', 13600, originalPrice: 15500), ShopOffer('쿠팡', 14400, originalPrice: 16200), ShopOffer('아이허브', 13300)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '헤어 세럼 80ml',
+        offers: [ShopOffer('올리브영', 9700)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '열 보호 에센스 120ml',
+        offers: [ShopOffer('올리브영', 19600), ShopOffer('쿠팡', 19400), ShopOffer('아이허브', 21300, originalPrice: 23200)],
+      ),
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '손상 모발 에센스 100ml',
+        offers: [ShopOffer('올리브영', 12300), ShopOffer('쿠팡', 10500), ShopOffer('아이허브', 12000)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '헤어 미스트 150ml',
+        offers: [ShopOffer('올리브영', 20200, originalPrice: 22800), ShopOffer('쿠팡', 22100), ShopOffer('아이허브', 20300, originalPrice: 22600)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '실크 헤어 에센스 70ml',
+        offers: [ShopOffer('올리브영', 15400, originalPrice: 17600), ShopOffer('쿠팡', 14700), ShopOffer('아이허브', 14000)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '컬 케어 에센스 100ml',
+        offers: [ShopOffer('올리브영', 16600), ShopOffer('쿠팡', 18000, originalPrice: 19900), ShopOffer('아이허브', 17300)],
+      ),
+      CatalogProduct(
+        brand: '모노리아',
+        name: '두피 앰플 15ml 4입',
+        offers: [ShopOffer('올리브영', 10400, originalPrice: 11300), ShopOffer('아이허브', 9600)],
+      ),
+      CatalogProduct(
+        brand: '하이엘',
+        name: '헤어 팩 200ml',
+        offers: [ShopOffer('올리브영', 15200), ShopOffer('쿠팡', 14300), ShopOffer('아이허브', 14800, originalPrice: 16100)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '노워시 트리트먼트 150ml',
+        offers: [ShopOffer('올리브영', 21600), ShopOffer('쿠팡', 23300), ShopOffer('아이허브', 23800, originalPrice: 26400)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '윤기 헤어 오일 70ml',
+        offers: [ShopOffer('올리브영', 14400), ShopOffer('쿠팡', 15300), ShopOffer('아이허브', 16100)],
+      ),
+      CatalogProduct(
+        brand: '루미넬',
+        name: '향기 헤어 퍼퓸 80ml',
+        offers: [ShopOffer('올리브영', 13300, originalPrice: 15000), ShopOffer('아이허브', 14100)],
+      ),
+    ],
+  ),
+  CatalogCategory(
+    name: '틴트',
+    group: '화장품',
+    products: [
+      CatalogProduct(
+        brand: '루미넬',
+        name: '워터 틴트 4g',
+        offers: [ShopOffer('올리브영', 9400, originalPrice: 10300), ShopOffer('아이허브', 7900)],
+      ),
+      CatalogProduct(
+        brand: '세르뎀',
+        name: '벨벳 틴트 3.5g',
+        offers: [ShopOffer('올리브영', 10200, originalPrice: 11000), ShopOffer('쿠팡', 11600), ShopOffer('아이허브', 10000)],
+      ),
+      CatalogProduct(
+        brand: '리노바',
+        name: '글로시 틴트 4.5g',
+        offers: [ShopOffer('올리브영', 8400), ShopOffer('쿠팡', 8200, originalPrice: 9100), ShopOffer('아이허브', 8500)],
+      ),
+      CatalogProduct(
+        brand: '아델핀',
+        name: '듀이 립틴트 4g',
+        offers: [ShopOffer('쿠팡', 11000, originalPrice: 12300), ShopOffer('아이허브', 11500)],
+      ),
+      CatalogProduct(
+        brand: '포레스타',
+        name: '매트 립 틴트 3.8g',
+        offers: [ShopOffer('쿠팡', 11000), ShopOffer('아이허브', 9900)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '립 블러 틴트 4g',
+        offers: [ShopOffer('올리브영', 14500), ShopOffer('쿠팡', 13000, originalPrice: 14800), ShopOffer('아이허브', 13000)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '젤리 틴트 3.2g',
+        offers: [ShopOffer('올리브영', 6900), ShopOffer('쿠팡', 7100), ShopOffer('아이허브', 7600)],
+      ),
+      CatalogProduct(
+        brand: '소라넬',
+        name: '촉촉 립 틴트 4g',
+        offers: [ShopOffer('올리브영', 6000, originalPrice: 6600), ShopOffer('쿠팡', 6200), ShopOffer('아이허브', 5900, originalPrice: 6400)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '투명 립 글로스 5g',
+        offers: [ShopOffer('올리브영', 11100), ShopOffer('아이허브', 11100, originalPrice: 12100)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '립 라이너 0.3g',
+        offers: [ShopOffer('올리브영', 8400, originalPrice: 9400), ShopOffer('쿠팡', 8400), ShopOffer('아이허브', 7700, originalPrice: 8500)],
+      ),
+      CatalogProduct(
+        brand: '노바리프',
+        name: '데일리 립스틱 3.5g',
+        offers: [ShopOffer('올리브영', 9900), ShopOffer('쿠팡', 9700)],
+      ),
+      CatalogProduct(
+        brand: '벨루아',
+        name: '립 오일 틴트 4.5g',
+        offers: [ShopOffer('올리브영', 10600), ShopOffer('쿠팡', 11700, originalPrice: 12800), ShopOffer('아이허브', 10900)],
       ),
     ],
   ),
@@ -2125,6 +2980,16 @@ const Map<String, ArtKind> categoryArt = {
   '앰플': ArtKind.dropper,
   '립케어': ArtKind.lip,
   '바디로션': ArtKind.pump,
+  '비타민B': ArtKind.pillBottle,
+  '홍삼': ArtKind.sachet,
+  '코엔자임Q10': ArtKind.softgel,
+  '글루코사민': ArtKind.capsules,
+  '프로틴': ArtKind.jar,
+  '아이크림': ArtKind.jar,
+  '쿠션': ArtKind.jar,
+  '샴푸': ArtKind.pump,
+  '헤어에센스': ArtKind.dropper,
+  '틴트': ArtKind.lip,
 };
 
 const List<Color> supplementTints = [
@@ -2603,8 +3468,31 @@ class CatalogItemPage extends StatelessWidget {
   final CatalogCategory category;
   final UrlLauncher? urlLauncher;
 
-  Widget _buildOfferRow(ShopOffer offer, bool isLowest) {
-    return Container(
+  Future<void> _openOffer(BuildContext context, ShopOffer offer) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final direct = offer.url == null ? null : Uri.tryParse(offer.url!);
+    final site = shopSearchSites.firstWhere((s) => s.label == offer.site);
+    final uri = direct ?? site.build(product.name);
+    final launcher = urlLauncher ?? _defaultLaunchUrl;
+    var launched = false;
+    try {
+      launched = await launcher(uri);
+    } catch (_) {
+      launched = false;
+    }
+    if (!launched) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('${offer.site} 페이지를 열 수 없습니다')),
+      );
+    }
+  }
+
+  Widget _buildOfferRow(BuildContext context, ShopOffer offer, bool isLowest) {
+    return InkWell(
+      key: Key('offer_${offer.site}'),
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => unawaited(_openOffer(context, offer)),
+      child: Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: cardDecoration(
@@ -2630,8 +3518,11 @@ class CatalogItemPage extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
+          const SizedBox(width: 8),
+          const Icon(Icons.open_in_new, size: 18, color: mutedTextColor),
         ],
       ),
+    ),
     );
   }
 
@@ -2673,9 +3564,14 @@ class CatalogItemPage extends StatelessWidget {
             '사이트별 가격 (예시)',
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
           ),
+          const SizedBox(height: 2),
+          const Text(
+            '사이트를 누르면 해당 사이트로 이동해요',
+            style: TextStyle(color: mutedTextColor, fontSize: 12),
+          ),
           const SizedBox(height: 8),
           for (final offer in product.offers)
-            _buildOfferRow(offer, identical(offer, lowest)),
+            _buildOfferRow(context, offer, identical(offer, lowest)),
           const SizedBox(height: 8),
           const Text(
             '가격 변화 (예시)',
@@ -3778,11 +4674,13 @@ class _PurchaseRecordPageState extends State<PurchaseRecordPage> {
   late final TextEditingController _priceController = TextEditingController(
     text: widget.product.lowestOffer.price.toString(),
   );
+  final TextEditingController _urlController = TextEditingController();
   String? _error;
 
   @override
   void dispose() {
     _priceController.dispose();
+    _urlController.dispose();
     super.dispose();
   }
 
@@ -3803,8 +4701,18 @@ class _PurchaseRecordPageState extends State<PurchaseRecordPage> {
       setState(() => _error = '0보다 큰 가격을 입력해 주세요');
       return;
     }
+    final urlCheck = _parseOptionalHttpUrl(_urlController.text);
+    if (urlCheck.error != null) {
+      setState(() => _error = urlCheck.error);
+      return;
+    }
     Navigator.of(context).pop(
-      PriceRecord(shop: _site, price: price, date: DateTime.now()),
+      PriceRecord(
+        shop: _site,
+        price: price,
+        date: DateTime.now(),
+        url: urlCheck.url,
+      ),
     );
   }
 
@@ -3899,6 +4807,31 @@ class _PurchaseRecordPageState extends State<PurchaseRecordPage> {
           const SizedBox(height: 6),
           const Text(
             '예시 가격을 채워 두었어요. 실제로 산 가격으로 고쳐 주세요.',
+            style: TextStyle(color: mutedTextColor, fontSize: 12),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            '상품 주소 (선택)',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            key: const Key('purchaseUrlField'),
+            controller: _urlController,
+            keyboardType: TextInputType.url,
+            decoration: InputDecoration(
+              hintText: '사이트에서 복사한 상품 주소',
+              filled: true,
+              fillColor: cardColor,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: borderColor),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            '붙여 넣으면 내 프로필의 바로가기가 이 제품 페이지로 바로 연결돼요.',
             style: TextStyle(color: mutedTextColor, fontSize: 12),
           ),
           if (_error != null) ...[
