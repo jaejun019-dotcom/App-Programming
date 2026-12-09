@@ -420,7 +420,7 @@ void main() {
       ),
     );
 
-    expect(find.text('제품 12개'), findsWidgets);
+    expect(find.textContaining('제품 '), findsWidgets);
     await tester.tap(find.text(catalogCategories.first.name));
     await tester.pumpAndSettle();
 
@@ -444,7 +444,7 @@ void main() {
 
   test('모든 카테고리에는 예시 제품이 12개씩 있고 각 제품은 판매처가 하나 이상이다', () {
     for (final category in catalogCategories) {
-      expect(category.products, hasLength(12), reason: category.name);
+      expect(category.products, hasLength(greaterThanOrEqualTo(12)), reason: category.name);
       for (final product in category.products) {
         expect(product.offers, isNotEmpty, reason: product.name);
       }
@@ -672,5 +672,45 @@ void main() {
 
     expect(opened, hasLength(1));
     expect(opened.single.host, 'kr.iherb.com');
+  });
+
+  testWidgets('실제 제품은 참고가와 제품 보기 버튼이 나오고 버튼이 상품 주소를 연다', (tester) async {
+    useTallScreen(tester);
+    final opened = <Uri>[];
+    await tester.pumpWidget(
+      CareLensApp(
+        urlLauncher: (uri) async {
+          opened.add(uri);
+          return true;
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('토너'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1025 독도 토너 200ml'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('참고 가격'), findsOneWidget);
+    expect(find.text('사이트별 가격 (예시)'), findsNothing);
+    await tester.tap(find.byKey(const Key('direct_올리브영')));
+    await tester.pump();
+
+    expect(opened.single.host, 'www.oliveyoung.co.kr');
+    expect(opened.single.queryParameters['goodsNo'], 'A000000132162');
+  });
+
+  test('실제 제품은 사진 파일 이름이 겹치지 않는 id를 가진다', () {
+    final ids = <String>[];
+    for (final category in catalogCategories) {
+      for (final product in category.products) {
+        if (product.real) {
+          expect(product.id, isNotNull, reason: product.name);
+          ids.add(product.id!);
+        }
+      }
+    }
+    expect(ids, isNotEmpty);
+    expect(ids.toSet(), hasLength(ids.length));
   });
 }

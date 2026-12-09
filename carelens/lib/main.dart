@@ -312,15 +312,25 @@ class ShopOffer {
 /// An example product sold on one or more shopping sites.
 class CatalogProduct {
   const CatalogProduct({
+    this.id,
     required this.brand,
     required this.name,
     required this.offers,
     this.imageUrl,
+    this.real = false,
   });
 
+  /// Short id used as the photo file name: `assets/products/<id>.jpg`.
+  final String? id;
   final String brand;
   final String name;
   final List<ShopOffer> offers;
+
+  /// True for a real product on sale. Its price is only a rough reference.
+  final bool real;
+
+  /// Name with brand for real products, so a site search finds exactly it.
+  String get displayName => real ? '$brand $name' : name;
 
   /// Optional product photo address; a drawn placeholder is used when null.
   final String? imageUrl;
@@ -355,6 +365,34 @@ const List<CatalogCategory> catalogCategories = [
     name: '오메가3',
     group: '영양제',
     products: [
+      CatalogProduct(
+        id: 'omega3_1',
+        brand: '종근당건강',
+        name: '프로메가 알티지 오메가3 듀얼 60정',
+        real: true,
+        offers: [ShopOffer('올리브영', 9000), ShopOffer('쿠팡', 9000), ShopOffer('아이허브', 9000)],
+      ),
+      CatalogProduct(
+        id: 'omega3_2',
+        brand: '고려은단',
+        name: '퓨어 알티지 오메가3 60캡슐',
+        real: true,
+        offers: [ShopOffer('올리브영', 18000), ShopOffer('쿠팡', 18000), ShopOffer('아이허브', 18000)],
+      ),
+      CatalogProduct(
+        id: 'omega3_3',
+        brand: '뉴트리디데이',
+        name: 'rTG 알티지 오메가3 골드 30캡슐',
+        real: true,
+        offers: [ShopOffer('올리브영', 12000), ShopOffer('쿠팡', 12000), ShopOffer('아이허브', 12000)],
+      ),
+      CatalogProduct(
+        id: 'omega3_4',
+        brand: '닥터린',
+        name: '브이-알티지 오메가3 30캡슐',
+        real: true,
+        offers: [ShopOffer('올리브영', 13000), ShopOffer('쿠팡', 13000), ShopOffer('아이허브', 13000)],
+      ),
       CatalogProduct(
         brand: '포레스타',
         name: 'rTG 오메가3 60캡슐',
@@ -422,6 +460,27 @@ const List<CatalogCategory> catalogCategories = [
     group: '영양제',
     products: [
       CatalogProduct(
+        id: 'mag_1',
+        brand: '닥터스베스트',
+        name: '고흡수 마그네슘 240정(1정당 100mg)',
+        real: true,
+        offers: [ShopOffer('아이허브', 24095, url: 'https://kr.iherb.com/pr/doctor-s-best-high-absorption-magnesium-240-tablets-100-mg-per-tablet/16567')],
+      ),
+      CatalogProduct(
+        id: 'mag_2',
+        brand: '나우푸드',
+        name: '마그네슘 시트레이트 200mg',
+        real: true,
+        offers: [ShopOffer('올리브영', 18000), ShopOffer('쿠팡', 18000), ShopOffer('아이허브', 18000)],
+      ),
+      CatalogProduct(
+        id: 'mag_3',
+        brand: '솔가',
+        name: '마그네슘 시트레이트',
+        real: true,
+        offers: [ShopOffer('올리브영', 22000), ShopOffer('쿠팡', 22000), ShopOffer('아이허브', 22000)],
+      ),
+      CatalogProduct(
         brand: '세르뎀',
         name: '마그네슘 400mg 90정',
         offers: [ShopOffer('올리브영', 18000), ShopOffer('쿠팡', 17100), ShopOffer('아이허브', 16200, originalPrice: 18000)],
@@ -487,6 +546,20 @@ const List<CatalogCategory> catalogCategories = [
     name: '유산균',
     group: '영양제',
     products: [
+      CatalogProduct(
+        id: 'pro_1',
+        brand: '종근당건강',
+        name: '락토핏 골드 50포',
+        real: true,
+        offers: [ShopOffer('올리브영', 28000), ShopOffer('쿠팡', 28000), ShopOffer('아이허브', 28000)],
+      ),
+      CatalogProduct(
+        id: 'pro_2',
+        brand: '캘리포니아골드뉴트리션',
+        name: '락토비프 프로바이오틱스 300억',
+        real: true,
+        offers: [ShopOffer('올리브영', 27000), ShopOffer('쿠팡', 27000), ShopOffer('아이허브', 27000)],
+      ),
       CatalogProduct(
         brand: '모노리아',
         name: '프로바이오틱스 30포',
@@ -554,6 +627,20 @@ const List<CatalogCategory> catalogCategories = [
     group: '영양제',
     products: [
       CatalogProduct(
+        id: 'vitd_1',
+        brand: '나우푸드',
+        name: '비타민D-3 5,000IU 소프트젤 120정',
+        real: true,
+        offers: [ShopOffer('아이허브', 9704, url: 'https://kr.iherb.com/pr/now-foods-vitamin-d-3-high-potency-5-000-iu-120-softgels/10421')],
+      ),
+      CatalogProduct(
+        id: 'vitd_2',
+        brand: '캘리포니아골드뉴트리션',
+        name: '비타민D3 5000IU',
+        real: true,
+        offers: [ShopOffer('올리브영', 15000), ShopOffer('쿠팡', 15000), ShopOffer('아이허브', 15000)],
+      ),
+      CatalogProduct(
         brand: '리노바',
         name: '비타민D 2000IU 90정',
         offers: [ShopOffer('올리브영', 15000), ShopOffer('쿠팡', 14200), ShopOffer('아이허브', 13500, originalPrice: 15000)],
@@ -619,6 +706,27 @@ const List<CatalogCategory> catalogCategories = [
     name: '멀티비타민',
     group: '영양제',
     products: [
+      CatalogProduct(
+        id: 'multi_1',
+        brand: '센트룸',
+        name: '맨 멀티비타민',
+        real: true,
+        offers: [ShopOffer('올리브영', 20000), ShopOffer('쿠팡', 20000), ShopOffer('아이허브', 20000)],
+      ),
+      CatalogProduct(
+        id: 'multi_2',
+        brand: '센트룸',
+        name: '우먼 멀티비타민',
+        real: true,
+        offers: [ShopOffer('올리브영', 20000), ShopOffer('쿠팡', 20000), ShopOffer('아이허브', 20000)],
+      ),
+      CatalogProduct(
+        id: 'multi_3',
+        brand: '나우푸드',
+        name: '이브 여성용 멀티비타민',
+        real: true,
+        offers: [ShopOffer('올리브영', 25000), ShopOffer('쿠팡', 25000), ShopOffer('아이허브', 25000)],
+      ),
       CatalogProduct(
         brand: '소라넬',
         name: '종합비타민 90정',
@@ -686,6 +794,20 @@ const List<CatalogCategory> catalogCategories = [
     group: '화장품',
     products: [
       CatalogProduct(
+        id: 'ton_1',
+        brand: '라운드랩',
+        name: '1025 독도 토너 200ml',
+        real: true,
+        offers: [ShopOffer('올리브영', 13500, originalPrice: 15000, url: 'https://www.oliveyoung.co.kr/store/G.do?goodsNo=A000000132162')],
+      ),
+      CatalogProduct(
+        id: 'ton_2',
+        brand: '아누아',
+        name: '어성초 77 수딩 토너 250ml',
+        real: true,
+        offers: [ShopOffer('올리브영', 23000), ShopOffer('쿠팡', 23000), ShopOffer('아이허브', 23000)],
+      ),
+      CatalogProduct(
         brand: '포레스타',
         name: '진정 토너 200ml',
         offers: [ShopOffer('올리브영', 16000), ShopOffer('쿠팡', 15200, originalPrice: 16900)],
@@ -751,6 +873,20 @@ const List<CatalogCategory> catalogCategories = [
     name: '에센스',
     group: '화장품',
     products: [
+      CatalogProduct(
+        id: 'ess_1',
+        brand: '코스알엑스',
+        name: '어드밴스드 스네일 96 뮤신 파워 에센스 100ml',
+        real: true,
+        offers: [ShopOffer('올리브영', 21000), ShopOffer('쿠팡', 21000), ShopOffer('아이허브', 21000)],
+      ),
+      CatalogProduct(
+        id: 'ess_2',
+        brand: '설화수',
+        name: '윤조에센스 60ml',
+        real: true,
+        offers: [ShopOffer('올리브영', 98000), ShopOffer('쿠팡', 98000), ShopOffer('아이허브', 98000)],
+      ),
       CatalogProduct(
         brand: '세르뎀',
         name: '히알루론산 에센스 50ml',
@@ -818,6 +954,20 @@ const List<CatalogCategory> catalogCategories = [
     group: '화장품',
     products: [
       CatalogProduct(
+        id: 'cr_1',
+        brand: '닥터지',
+        name: '레드 블레미쉬 클리어 수딩 크림 70ml',
+        real: true,
+        offers: [ShopOffer('올리브영', 22000), ShopOffer('쿠팡', 22000), ShopOffer('아이허브', 22000)],
+      ),
+      CatalogProduct(
+        id: 'cr_2',
+        brand: '라네즈',
+        name: '워터뱅크 블루 히알루로닉 크림 50ml',
+        real: true,
+        offers: [ShopOffer('올리브영', 30000), ShopOffer('쿠팡', 30000), ShopOffer('아이허브', 30000)],
+      ),
+      CatalogProduct(
         brand: '모노리아',
         name: '수분크림 50ml',
         offers: [ShopOffer('올리브영', 20000), ShopOffer('쿠팡', 19000, originalPrice: 21100)],
@@ -883,6 +1033,20 @@ const List<CatalogCategory> catalogCategories = [
     name: '선크림',
     group: '화장품',
     products: [
+      CatalogProduct(
+        id: 'sun_1',
+        brand: '라운드랩',
+        name: '자작나무 수분 선크림 50ml',
+        real: true,
+        offers: [ShopOffer('올리브영', 17000), ShopOffer('쿠팡', 17000), ShopOffer('아이허브', 17000)],
+      ),
+      CatalogProduct(
+        id: 'sun_2',
+        brand: '비오레',
+        name: 'UV 아쿠아 리치 워터리 에센스 50g',
+        real: true,
+        offers: [ShopOffer('올리브영', 13000), ShopOffer('쿠팡', 13000), ShopOffer('아이허브', 13000)],
+      ),
       CatalogProduct(
         brand: '리노바',
         name: '선크림 SPF50+ 50ml',
@@ -950,6 +1114,20 @@ const List<CatalogCategory> catalogCategories = [
     group: '영양제',
     products: [
       CatalogProduct(
+        id: 'vitc_1',
+        brand: '고려은단',
+        name: '비타민C 1000',
+        real: true,
+        offers: [ShopOffer('올리브영', 28000), ShopOffer('쿠팡', 28000), ShopOffer('아이허브', 28000)],
+      ),
+      CatalogProduct(
+        id: 'vitc_2',
+        brand: '나우푸드',
+        name: '비타민C-1000',
+        real: true,
+        offers: [ShopOffer('올리브영', 18000), ShopOffer('쿠팡', 18000), ShopOffer('아이허브', 18000)],
+      ),
+      CatalogProduct(
         brand: '포레스타',
         name: '고함량 비타민C 1000mg 120정',
         offers: [ShopOffer('올리브영', 25800), ShopOffer('아이허브', 23700)],
@@ -1015,6 +1193,20 @@ const List<CatalogCategory> catalogCategories = [
     name: '루테인',
     group: '영양제',
     products: [
+      CatalogProduct(
+        id: 'lut_1',
+        brand: '종근당건강',
+        name: '아이클리어 루테인 지아잔틴',
+        real: true,
+        offers: [ShopOffer('올리브영', 26000), ShopOffer('쿠팡', 26000), ShopOffer('아이허브', 26000)],
+      ),
+      CatalogProduct(
+        id: 'lut_2',
+        brand: '닥터스베스트',
+        name: '루테인 지아잔틴',
+        real: true,
+        offers: [ShopOffer('올리브영', 22000), ShopOffer('쿠팡', 22000), ShopOffer('아이허브', 22000)],
+      ),
       CatalogProduct(
         brand: '리노바',
         name: '루테인 지아잔틴 30캡슐',
@@ -1082,6 +1274,13 @@ const List<CatalogCategory> catalogCategories = [
     group: '영양제',
     products: [
       CatalogProduct(
+        id: 'col_1',
+        brand: '네오셀',
+        name: '슈퍼 콜라겐 + 비타민C',
+        real: true,
+        offers: [ShopOffer('올리브영', 28000), ShopOffer('쿠팡', 28000), ShopOffer('아이허브', 28000)],
+      ),
+      CatalogProduct(
         brand: '포레스타',
         name: '저분자 콜라겐 펩타이드 30포',
         offers: [ShopOffer('올리브영', 24000), ShopOffer('쿠팡', 25600, originalPrice: 27900), ShopOffer('아이허브', 24300)],
@@ -1147,6 +1346,20 @@ const List<CatalogCategory> catalogCategories = [
     name: '밀크씨슬',
     group: '영양제',
     products: [
+      CatalogProduct(
+        id: 'milk_1',
+        brand: '나우푸드',
+        name: '실리마린 밀크씨슬 300mg',
+        real: true,
+        offers: [ShopOffer('올리브영', 28000), ShopOffer('쿠팡', 28000), ShopOffer('아이허브', 28000)],
+      ),
+      CatalogProduct(
+        id: 'milk_2',
+        brand: '닥터스베스트',
+        name: '밀크씨슬',
+        real: true,
+        offers: [ShopOffer('올리브영', 22000), ShopOffer('쿠팡', 22000), ShopOffer('아이허브', 22000)],
+      ),
       CatalogProduct(
         brand: '모노리아',
         name: '실리마린 밀크씨슬 60정',
@@ -1214,6 +1427,20 @@ const List<CatalogCategory> catalogCategories = [
     group: '영양제',
     products: [
       CatalogProduct(
+        id: 'cal_1',
+        brand: '솔가',
+        name: '칼슘 마그네슘 시트레이트',
+        real: true,
+        offers: [ShopOffer('올리브영', 25000), ShopOffer('쿠팡', 25000), ShopOffer('아이허브', 25000)],
+      ),
+      CatalogProduct(
+        id: 'cal_2',
+        brand: '나우푸드',
+        name: '칼슘 & 마그네슘',
+        real: true,
+        offers: [ShopOffer('올리브영', 20000), ShopOffer('쿠팡', 20000), ShopOffer('아이허브', 20000)],
+      ),
+      CatalogProduct(
         brand: '모노리아',
         name: '칼슘 마그네슘 비타민D 120정',
         offers: [ShopOffer('올리브영', 27600), ShopOffer('쿠팡', 27700)],
@@ -1279,6 +1506,20 @@ const List<CatalogCategory> catalogCategories = [
     name: '클렌징',
     group: '화장품',
     products: [
+      CatalogProduct(
+        id: 'cl_1',
+        brand: 'DHC',
+        name: '딥 클렌징 오일 200ml',
+        real: true,
+        offers: [ShopOffer('올리브영', 29000), ShopOffer('쿠팡', 29000), ShopOffer('아이허브', 29000)],
+      ),
+      CatalogProduct(
+        id: 'cl_2',
+        brand: '바닐라코',
+        name: '클린 잇 제로 클렌징 밤 100ml',
+        real: true,
+        offers: [ShopOffer('올리브영', 22000), ShopOffer('쿠팡', 22000), ShopOffer('아이허브', 22000)],
+      ),
       CatalogProduct(
         brand: '세르뎀',
         name: '저자극 클렌징 폼 150ml',
@@ -1346,6 +1587,20 @@ const List<CatalogCategory> catalogCategories = [
     group: '화장품',
     products: [
       CatalogProduct(
+        id: 'mk_1',
+        brand: '메디힐',
+        name: '티트리 케어 솔루션 에센셜 마스크 10매',
+        real: true,
+        offers: [ShopOffer('올리브영', 12000), ShopOffer('쿠팡', 12000), ShopOffer('아이허브', 12000)],
+      ),
+      CatalogProduct(
+        id: 'mk_2',
+        brand: '메디힐',
+        name: 'N.M.F 아쿠아링 앰플 마스크 10매',
+        real: true,
+        offers: [ShopOffer('올리브영', 13000), ShopOffer('쿠팡', 13000), ShopOffer('아이허브', 13000)],
+      ),
+      CatalogProduct(
         brand: '하이엘',
         name: '수분 마스크팩 10매',
         offers: [ShopOffer('올리브영', 12300), ShopOffer('아이허브', 12800)],
@@ -1411,6 +1666,13 @@ const List<CatalogCategory> catalogCategories = [
     name: '앰플',
     group: '화장품',
     products: [
+      CatalogProduct(
+        id: 'am_1',
+        brand: '스킨1004',
+        name: '마다가스카르 센텔라 앰플 100ml',
+        real: true,
+        offers: [ShopOffer('올리브영', 22000), ShopOffer('쿠팡', 22000), ShopOffer('아이허브', 22000)],
+      ),
       CatalogProduct(
         brand: '아델핀',
         name: '비타민 앰플 30ml',
@@ -1478,6 +1740,13 @@ const List<CatalogCategory> catalogCategories = [
     group: '화장품',
     products: [
       CatalogProduct(
+        id: 'lip_1',
+        brand: '라네즈',
+        name: '립 슬리핑 마스크 20g',
+        real: true,
+        offers: [ShopOffer('올리브영', 20000), ShopOffer('쿠팡', 20000), ShopOffer('아이허브', 20000)],
+      ),
+      CatalogProduct(
         brand: '벨루아',
         name: '촉촉 립밤 4g',
         offers: [ShopOffer('올리브영', 6200, originalPrice: 6800), ShopOffer('쿠팡', 5800, originalPrice: 6600), ShopOffer('아이허브', 5400)],
@@ -1543,6 +1812,13 @@ const List<CatalogCategory> catalogCategories = [
     name: '바디로션',
     group: '화장품',
     products: [
+      CatalogProduct(
+        id: 'bl_1',
+        brand: '세타필',
+        name: '모이스춰라이징 로션 591ml',
+        real: true,
+        offers: [ShopOffer('올리브영', 25000), ShopOffer('쿠팡', 25000), ShopOffer('아이허브', 25000)],
+      ),
       CatalogProduct(
         brand: '노바리프',
         name: '수분 바디로션 400ml',
@@ -1610,6 +1886,13 @@ const List<CatalogCategory> catalogCategories = [
     group: '영양제',
     products: [
       CatalogProduct(
+        id: 'vb_1',
+        brand: '나우푸드',
+        name: '비타민B-50',
+        real: true,
+        offers: [ShopOffer('올리브영', 22000), ShopOffer('쿠팡', 22000), ShopOffer('아이허브', 22000)],
+      ),
+      CatalogProduct(
         brand: '포레스타',
         name: '비타민B 콤플렉스 90정',
         offers: [ShopOffer('올리브영', 20200, originalPrice: 23100), ShopOffer('쿠팡', 18700)],
@@ -1675,6 +1958,13 @@ const List<CatalogCategory> catalogCategories = [
     name: '홍삼',
     group: '영양제',
     products: [
+      CatalogProduct(
+        id: 'gin_1',
+        brand: '정관장',
+        name: '홍삼정 에브리타임',
+        real: true,
+        offers: [ShopOffer('올리브영', 50000), ShopOffer('쿠팡', 50000), ShopOffer('아이허브', 50000)],
+      ),
       CatalogProduct(
         brand: '아델핀',
         name: '6년근 홍삼정 스틱 30포',
@@ -1742,6 +2032,20 @@ const List<CatalogCategory> catalogCategories = [
     group: '영양제',
     products: [
       CatalogProduct(
+        id: 'q10_1',
+        brand: '닥터스베스트',
+        name: '코엔자임Q10 100mg',
+        real: true,
+        offers: [ShopOffer('올리브영', 25000), ShopOffer('쿠팡', 25000), ShopOffer('아이허브', 25000)],
+      ),
+      CatalogProduct(
+        id: 'q10_2',
+        brand: '나우푸드',
+        name: 'CoQ10 100mg',
+        real: true,
+        offers: [ShopOffer('올리브영', 22000), ShopOffer('쿠팡', 22000), ShopOffer('아이허브', 22000)],
+      ),
+      CatalogProduct(
         brand: '포레스타',
         name: '코엔자임Q10 100mg 60캡슐',
         offers: [ShopOffer('올리브영', 38000), ShopOffer('쿠팡', 33600, originalPrice: 37400)],
@@ -1807,6 +2111,20 @@ const List<CatalogCategory> catalogCategories = [
     name: '글루코사민',
     group: '영양제',
     products: [
+      CatalogProduct(
+        id: 'glu_1',
+        brand: '닥터스베스트',
+        name: '글루코사민 콘드로이틴 MSM',
+        real: true,
+        offers: [ShopOffer('올리브영', 26000), ShopOffer('쿠팡', 26000), ShopOffer('아이허브', 26000)],
+      ),
+      CatalogProduct(
+        id: 'glu_2',
+        brand: '나우푸드',
+        name: '글루코사민 & 콘드로이틴',
+        real: true,
+        offers: [ShopOffer('올리브영', 30000), ShopOffer('쿠팡', 30000), ShopOffer('아이허브', 30000)],
+      ),
       CatalogProduct(
         brand: '노바리프',
         name: '글루코사민 콘드로이틴 120정',
@@ -1874,6 +2192,13 @@ const List<CatalogCategory> catalogCategories = [
     group: '화장품',
     products: [
       CatalogProduct(
+        id: 'eye_1',
+        brand: '키엘',
+        name: '아보카도 아이크림 14g',
+        real: true,
+        offers: [ShopOffer('올리브영', 42000), ShopOffer('쿠팡', 42000), ShopOffer('아이허브', 42000)],
+      ),
+      CatalogProduct(
         brand: '아델핀',
         name: '펩타이드 아이크림 30ml',
         offers: [ShopOffer('올리브영', 26800), ShopOffer('쿠팡', 25400), ShopOffer('아이허브', 26500)],
@@ -1939,6 +2264,20 @@ const List<CatalogCategory> catalogCategories = [
     name: '쿠션',
     group: '화장품',
     products: [
+      CatalogProduct(
+        id: 'cu_1',
+        brand: '클리오',
+        name: '킬커버 파운웨어 쿠션',
+        real: true,
+        offers: [ShopOffer('올리브영', 28000), ShopOffer('쿠팡', 28000), ShopOffer('아이허브', 28000)],
+      ),
+      CatalogProduct(
+        id: 'cu_2',
+        brand: '라네즈',
+        name: '네오 쿠션 글로우',
+        real: true,
+        offers: [ShopOffer('올리브영', 35000), ShopOffer('쿠팡', 35000), ShopOffer('아이허브', 35000)],
+      ),
       CatalogProduct(
         brand: '세르뎀',
         name: '커버 쿠션 15g 본품+리필',
@@ -2006,6 +2345,20 @@ const List<CatalogCategory> catalogCategories = [
     group: '화장품',
     products: [
       CatalogProduct(
+        id: 'sh_1',
+        brand: '려',
+        name: '자양윤모 샴푸 400ml',
+        real: true,
+        offers: [ShopOffer('올리브영', 17000), ShopOffer('쿠팡', 17000), ShopOffer('아이허브', 17000)],
+      ),
+      CatalogProduct(
+        id: 'sh_2',
+        brand: '닥터포헤어',
+        name: '폴리젠 샴푸',
+        real: true,
+        offers: [ShopOffer('올리브영', 20000), ShopOffer('쿠팡', 20000), ShopOffer('아이허브', 20000)],
+      ),
+      CatalogProduct(
         brand: '세르뎀',
         name: '약산성 샴푸 500ml',
         offers: [ShopOffer('올리브영', 19200), ShopOffer('쿠팡', 19700, originalPrice: 22400), ShopOffer('아이허브', 17800, originalPrice: 20100)],
@@ -2071,6 +2424,13 @@ const List<CatalogCategory> catalogCategories = [
     name: '헤어에센스',
     group: '화장품',
     products: [
+      CatalogProduct(
+        id: 'hr_1',
+        brand: '미장센',
+        name: '퍼펙트 세럼 오리지널 80ml',
+        real: true,
+        offers: [ShopOffer('올리브영', 9000), ShopOffer('쿠팡', 9000), ShopOffer('아이허브', 9000)],
+      ),
       CatalogProduct(
         brand: '하이엘',
         name: '헤어 오일 에센스 100ml',
@@ -2138,6 +2498,20 @@ const List<CatalogCategory> catalogCategories = [
     group: '화장품',
     products: [
       CatalogProduct(
+        id: 'ti_1',
+        brand: '롬앤',
+        name: '쥬시 래스팅 틴트',
+        real: true,
+        offers: [ShopOffer('올리브영', 12000), ShopOffer('쿠팡', 12000), ShopOffer('아이허브', 12000)],
+      ),
+      CatalogProduct(
+        id: 'ti_2',
+        brand: '페리페라',
+        name: '잉크 무드 글로이 틴트',
+        real: true,
+        offers: [ShopOffer('올리브영', 9000), ShopOffer('쿠팡', 9000), ShopOffer('아이허브', 9000)],
+      ),
+      CatalogProduct(
         brand: '루미넬',
         name: '워터 틴트 4g',
         offers: [ShopOffer('올리브영', 9400, originalPrice: 10300), ShopOffer('아이허브', 7900)],
@@ -2203,6 +2577,13 @@ const List<CatalogCategory> catalogCategories = [
     name: '미스트',
     group: '화장품',
     products: [
+      CatalogProduct(
+        id: 'ms_1',
+        brand: '아벤느',
+        name: '오 떼르말 스프레이 300ml',
+        real: true,
+        offers: [ShopOffer('올리브영', 22000), ShopOffer('쿠팡', 22000), ShopOffer('아이허브', 22000)],
+      ),
       CatalogProduct(
         brand: '벨루아',
         name: '수분 페이셜 미스트 100ml',
@@ -2697,10 +3078,7 @@ class _CatalogHomePageState extends State<CatalogHomePage> {
                   child: SizedBox(
                     width: 64,
                     height: 64,
-                    child: ProductArt(
-                      kind: artKindFor(hit.category.name, hit.category.group),
-                      tint: artTintFor(product.name, hit.category.group),
-                    ),
+                    child: ProductThumb(product: product, category: hit.category),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -2914,7 +3292,7 @@ List<({CatalogProduct product, CatalogCategory category})> searchCatalog(
   return [
     for (final category in catalogCategories)
       for (final product in category.products)
-        if (product.name.toLowerCase().contains(needle) ||
+        if (product.displayName.toLowerCase().contains(needle) ||
             product.brand.toLowerCase().contains(needle) ||
             category.name.toLowerCase().contains(needle))
           (product: product, category: category),
@@ -3218,18 +3596,52 @@ class CatalogPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final url = product.imageUrl;
     return AspectRatio(
       aspectRatio: 1,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
-        child: url == null
-            ? _buildPlaceholder()
-            : Image.network(
-                url,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => _buildPlaceholder(),
-              ),
+        child: _buildImage(product, _buildPlaceholder),
+      ),
+    );
+  }
+}
+
+/// The product photo (network address or `assets/products/<id>.jpg`), or
+/// the drawn picture from [placeholder] when there is none.
+Widget _buildImage(CatalogProduct product, Widget Function() placeholder) {
+  final url = product.imageUrl;
+  if (url != null) {
+    return Image.network(
+      url,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => placeholder(),
+    );
+  }
+  final id = product.id;
+  if (id != null) {
+    return Image.asset(
+      'assets/products/$id.jpg',
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => placeholder(),
+    );
+  }
+  return placeholder();
+}
+
+/// Small product picture for lists: photo when present, else the drawing.
+class ProductThumb extends StatelessWidget {
+  const ProductThumb({super.key, required this.product, required this.category});
+
+  final CatalogProduct product;
+  final CatalogCategory category;
+
+  @override
+  Widget build(BuildContext context) {
+    return _buildImage(
+      product,
+      () => ProductArt(
+        kind: artKindFor(category.name, category.group),
+        tint: artTintFor(product.name, category.group),
       ),
     );
   }
@@ -3295,6 +3707,11 @@ class CatalogProductCard extends StatelessWidget {
                     fontSize: 12,
                     decoration: TextDecoration.lineThrough,
                   ),
+                ),
+              if (product.real)
+                const Text(
+                  '참고가',
+                  style: TextStyle(color: mutedTextColor, fontSize: 11),
                 ),
               Row(
                 children: [
@@ -3506,7 +3923,7 @@ class CatalogItemPage extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final direct = offer.url == null ? null : Uri.tryParse(offer.url!);
     final site = shopSearchSites.firstWhere((s) => s.label == offer.site);
-    final uri = direct ?? site.build(product.name);
+    final uri = direct ?? site.build(product.displayName);
     final launcher = urlLauncher ?? _defaultLaunchUrl;
     var launched = false;
     try {
@@ -3594,49 +4011,93 @@ class CatalogItemPage extends StatelessWidget {
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
+          if (product.real)
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: cardDecoration(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    '참고 가격',
+                    style: TextStyle(color: mutedTextColor, fontSize: 12),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '약 ${formatWon(product.lowestOffer.price)}',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    '실제로 판매되는 제품이에요. 가격은 사이트와 시기에 따라 달라서 대략적인 참고용이에요. 아래에서 사이트별 실제 가격을 확인하세요',
+                    style: TextStyle(color: mutedTextColor, fontSize: 12),
+                  ),
+                  for (final offer in product.offers)
+                    if (offer.url != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            key: Key('direct_${offer.site}'),
+                            onPressed: () => unawaited(_openOffer(context, offer)),
+                            icon: const Icon(Icons.open_in_new, size: 18),
+                            label: Text('${offer.site}에서 이 제품 보기'),
+                          ),
+                        ),
+                      ),
+                ],
+              ),
+            )
+          else ...[
           const Text(
-            '사이트별 가격 (예시)',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 2),
-          const Text(
-            '사이트를 누르면 해당 사이트로 이동해요',
-            style: TextStyle(color: mutedTextColor, fontSize: 12),
-          ),
-          const SizedBox(height: 8),
-          for (final offer in product.offers)
-            _buildOfferRow(context, offer, identical(offer, lowest)),
-          const SizedBox(height: 8),
-          const Text(
-            '가격 변화 (예시)',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: cardDecoration(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                PriceChart(series: sampleHistory(product)),
-                const SizedBox(height: 8),
-                const Text(
-                  '최근 8주의 예시 가격 변화예요',
-                  style: TextStyle(color: mutedTextColor, fontSize: 12),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  children: [
-                    for (final offer in product.offers)
-                      SiteBadge(site: offer.site, compact: true),
-                  ],
-                ),
-              ],
+              '사이트별 가격 (예시)',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
-          ),
+            const SizedBox(height: 2),
+            const Text(
+              '사이트를 누르면 해당 사이트로 이동해요',
+              style: TextStyle(color: mutedTextColor, fontSize: 12),
+            ),
+            const SizedBox(height: 8),
+            for (final offer in product.offers)
+              _buildOfferRow(context, offer, identical(offer, lowest)),
+            const SizedBox(height: 8),
+            const Text(
+              '가격 변화 (예시)',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: cardDecoration(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  PriceChart(series: sampleHistory(product)),
+                  const SizedBox(height: 8),
+                  const Text(
+                    '최근 8주의 예시 가격 변화예요',
+                    style: TextStyle(color: mutedTextColor, fontSize: 12),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    children: [
+                      for (final offer in product.offers)
+                        SiteBadge(site: offer.site, compact: true),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+  ],
           const SizedBox(height: 12),
-          ShopSearchCard(query: product.name, urlLauncher: urlLauncher),
+          ShopSearchCard(query: product.displayName, urlLauncher: urlLauncher),
           const Text(
             '표시된 브랜드와 가격은 예시입니다. 실제 가격은 사이트에서 확인하고, 구매한 뒤에는 내 프로필에서 기록하세요',
             style: TextStyle(color: mutedTextColor, fontSize: 13),
@@ -3997,7 +4458,7 @@ class _ProductListPageState extends State<ProductListPage> {
       ),
     );
     if (!mounted || record == null) return;
-    final name = item.product.name;
+    final name = item.product.displayName;
     Product? mine;
     for (final product in _products) {
       if (product.name == name) mine = product;
@@ -4045,10 +4506,7 @@ class _ProductListPageState extends State<ProductListPage> {
                   child: SizedBox(
                     width: 64,
                     height: 64,
-                    child: ProductArt(
-                      kind: artKindFor(item.category.name, item.category.group),
-                      tint: artTintFor(product.name, item.category.group),
-                    ),
+                    child: ProductThumb(product: product, category: item.category),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -4267,7 +4725,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
     setState(() {
       final selected = _selected;
       if (selected != null &&
-          _nameController.text.trim() != selected.product.name) {
+          _nameController.text.trim() != selected.product.displayName) {
         _selected = null;
         _site = null;
       }
@@ -4280,7 +4738,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
     setState(() {
       _selected = hit;
       _site = offer.site;
-      _nameController.text = hit.product.name;
+      _nameController.text = hit.product.displayName;
       _priceController.text = offer.price.toString();
       _error = null;
     });
@@ -4346,10 +4804,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
               child: SizedBox(
                 width: 44,
                 height: 44,
-                child: ProductArt(
-                  kind: artKindFor(hit.category.name, hit.category.group),
-                  tint: artTintFor(hit.product.name, hit.category.group),
-                ),
+                child: ProductThumb(product: hit.product, category: hit.category),
               ),
             ),
             const SizedBox(width: 10),
@@ -4762,7 +5217,7 @@ class _PurchaseRecordPageState extends State<PurchaseRecordPage> {
     final launcher = widget.urlLauncher ?? _defaultLaunchUrl;
     var launched = false;
     try {
-      launched = await launcher(direct ?? search.build(widget.product.name));
+      launched = await launcher(direct ?? search.build(widget.product.displayName));
     } catch (_) {
       launched = false;
     }
@@ -4805,10 +5260,7 @@ class _PurchaseRecordPageState extends State<PurchaseRecordPage> {
                   child: SizedBox(
                     width: 72,
                     height: 72,
-                    child: ProductArt(
-                      kind: artKindFor(widget.category.name, group),
-                      tint: artTintFor(product.name, group),
-                    ),
+                    child: ProductThumb(product: product, category: widget.category),
                   ),
                 ),
                 const SizedBox(width: 12),
