@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1172,6 +1173,110 @@ class CatalogProductCard extends StatelessWidget {
   }
 }
 
+/// Example price history for each site, ending at today's example price.
+///
+/// The earlier weeks are made up from the product name so that the same
+/// product always shows the same line.
+Map<String, List<int>> sampleHistory(CatalogProduct product, {int weeks = 8}) {
+  final seed = product.name.codeUnits.fold<int>(0, (sum, unit) => sum + unit);
+  final result = <String, List<int>>{};
+  for (var s = 0; s < product.offers.length; s++) {
+    final offer = product.offers[s];
+    final points = <int>[];
+    for (var i = 0; i < weeks - 1; i++) {
+      final wave = math.sin(seed * 0.7 + s * 1.9 + i * 0.9);
+      final price = offer.price * (1 + 0.07 * wave);
+      points.add((price / 100).round() * 100);
+    }
+    points.add(offer.price);
+    result[offer.site] = points;
+  }
+  return result;
+}
+
+/// Line chart with one colored line per site.
+class PriceChart extends StatelessWidget {
+  const PriceChart({super.key, required this.series, this.height = 160});
+
+  final Map<String, List<int>> series;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: height,
+      width: double.infinity,
+      child: CustomPaint(painter: _PriceChartPainter(series)),
+    );
+  }
+}
+
+class _PriceChartPainter extends CustomPainter {
+  _PriceChartPainter(this.series);
+
+  final Map<String, List<int>> series;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final values = [for (final line in series.values) ...line];
+    if (values.isEmpty) return;
+    var minValue = values.reduce(math.min);
+    var maxValue = values.reduce(math.max);
+    if (minValue == maxValue) {
+      minValue -= 1;
+      maxValue += 1;
+    }
+    final padding = (maxValue - minValue) * 0.15;
+    final low = minValue - padding;
+    final high = maxValue + padding;
+    const margin = 8.0;
+    final width = size.width - margin * 2;
+    final height = size.height - margin * 2;
+
+    final gridPaint = Paint()
+      ..color = borderColor
+      ..strokeWidth = 1;
+    for (var i = 0; i < 4; i++) {
+      final y = margin + height * i / 3;
+      canvas.drawLine(
+        Offset(margin, y),
+        Offset(size.width - margin, y),
+        gridPaint,
+      );
+    }
+
+    for (final entry in series.entries) {
+      final color = siteColors[entry.key] ?? mutedTextColor;
+      final linePaint = Paint()
+        ..color = color
+        ..strokeWidth = 2.5
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round;
+      final points = entry.value;
+      final path = Path();
+      Offset? last;
+      for (var i = 0; i < points.length; i++) {
+        final x = margin + (points.length == 1 ? width / 2 : width * i / (points.length - 1));
+        final y = margin + height * (1 - (points[i] - low) / (high - low));
+        if (i == 0) {
+          path.moveTo(x, y);
+        } else {
+          path.lineTo(x, y);
+        }
+        last = Offset(x, y);
+      }
+      canvas.drawPath(path, linePaint);
+      if (last != null) {
+        canvas.drawCircle(last, 4, Paint()..color = color);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PriceChartPainter oldDelegate) =>
+      oldDelegate.series != series;
+}
+
 /// Shows the example products of one [CatalogCategory] as photo cards.
 class CategoryPage extends StatelessWidget {
   const CategoryPage({super.key, required this.category, this.urlLauncher});
@@ -1301,7 +1406,36 @@ class CatalogItemPage extends StatelessWidget {
           const SizedBox(height: 8),
           for (final offer in product.offers)
             _buildOfferRow(offer, identical(offer, lowest)),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
+          const Text(
+            '가격 변화 (예시)',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: cardDecoration(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                PriceChart(series: sampleHistory(product)),
+                const SizedBox(height: 8),
+                const Text(
+                  '최근 8주의 예시 가격 변화예요',
+                  style: TextStyle(color: mutedTextColor, fontSize: 12),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    for (final offer in product.offers)
+                      SiteBadge(site: offer.site, compact: true),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
           ShopSearchCard(query: product.name, urlLauncher: urlLauncher),
           const Text(
             '표시된 브랜드와 가격은 예시입니다. 실제 가격은 사이트에서 확인하고, 구매한 뒤에는 내 프로필에서 기록하세요',

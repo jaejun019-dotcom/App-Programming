@@ -433,6 +433,8 @@ void main() {
 
     expect(find.text('사이트별 가격 (예시)'), findsOneWidget);
     expect(find.text('최저'), findsOneWidget);
+    expect(find.text('가격 변화 (예시)'), findsOneWidget);
+    expect(find.byType(PriceChart), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('search_올리브영')));
     await tester.pump();
@@ -446,6 +448,20 @@ void main() {
       expect(category.products, hasLength(10), reason: category.name);
       for (final product in category.products) {
         expect(product.offers, isNotEmpty, reason: product.name);
+      }
+    }
+  });
+
+  test('예시 가격 변화는 사이트마다 8개이고 마지막 값은 현재 예시 가격이다', () {
+    for (final category in catalogCategories) {
+      for (final product in category.products) {
+        final history = sampleHistory(product);
+        expect(history.keys, product.offers.map((offer) => offer.site));
+        for (final offer in product.offers) {
+          final line = history[offer.site]!;
+          expect(line, hasLength(8), reason: product.name);
+          expect(line.last, offer.price, reason: product.name);
+        }
       }
     }
   });
