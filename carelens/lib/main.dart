@@ -469,9 +469,9 @@ const List<CatalogCategory> catalogCategories = [
       CatalogProduct(
         id: 'mag_2',
         brand: '나우푸드',
-        name: '마그네슘 시트레이트 200mg',
+        name: '마그네슘시트레이트 250정(1정당 200mg)',
         real: true,
-        offers: [ShopOffer('올리브영', 18000), ShopOffer('쿠팡', 18000), ShopOffer('아이허브', 18000)],
+        offers: [ShopOffer('아이허브', 33922, url: 'https://kr.iherb.com/pr/now-foods-magnesium-citrate-250-tablets-200-mg-per-tablet/691')],
       ),
       CatalogProduct(
         id: 'mag_3',
@@ -556,9 +556,9 @@ const List<CatalogCategory> catalogCategories = [
       CatalogProduct(
         id: 'pro_2',
         brand: '캘리포니아골드뉴트리션',
-        name: '락토비프 프로바이오틱스 300억',
+        name: '락토비프 30 프로바이오틱스 300억 60캡슐',
         real: true,
-        offers: [ShopOffer('올리브영', 27000), ShopOffer('쿠팡', 27000), ShopOffer('아이허브', 27000)],
+        offers: [ShopOffer('아이허브', 24807, originalPrice: 31803, url: 'https://kr.iherb.com/pr/california-gold-nutrition-lactobif-30-probiotics-30-billion-cfu-60-veggie-capsules/64009')],
       ),
       CatalogProduct(
         brand: '모노리아',
@@ -803,9 +803,9 @@ const List<CatalogCategory> catalogCategories = [
       CatalogProduct(
         id: 'ton_2',
         brand: '아누아',
-        name: '어성초 77 수딩 토너 250ml',
+        name: '어성초 77 히알루론산 수분 진정 토너 350ml',
         real: true,
-        offers: [ShopOffer('올리브영', 23000), ShopOffer('쿠팡', 23000), ShopOffer('아이허브', 23000)],
+        offers: [ShopOffer('올리브영', 22800, originalPrice: 30500, url: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000252696')],
       ),
       CatalogProduct(
         brand: '포레스타',
@@ -956,9 +956,9 @@ const List<CatalogCategory> catalogCategories = [
       CatalogProduct(
         id: 'cr_1',
         brand: '닥터지',
-        name: '레드 블레미쉬 클리어 수딩 크림 70ml',
+        name: '레드 블레미쉬 클리어 수딩 크림 EX 70ml',
         real: true,
-        offers: [ShopOffer('올리브영', 22000), ShopOffer('쿠팡', 22000), ShopOffer('아이허브', 22000)],
+        offers: [ShopOffer('올리브영', 27600, originalPrice: 38000, url: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000251651')],
       ),
       CatalogProduct(
         id: 'cr_2',
@@ -1036,9 +1036,9 @@ const List<CatalogCategory> catalogCategories = [
       CatalogProduct(
         id: 'sun_1',
         brand: '라운드랩',
-        name: '자작나무 수분 선크림 50ml',
+        name: '자작나무 수분 선크림 50ml 기획(+크림 20ml)',
         real: true,
-        offers: [ShopOffer('올리브영', 17000), ShopOffer('쿠팡', 17000), ShopOffer('아이허브', 17000)],
+        offers: [ShopOffer('올리브영', 17500, originalPrice: 25000, url: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000149135')],
       ),
       CatalogProduct(
         id: 'sun_2',
@@ -1123,9 +1123,9 @@ const List<CatalogCategory> catalogCategories = [
       CatalogProduct(
         id: 'vitc_2',
         brand: '나우푸드',
-        name: '비타민C-1000',
+        name: 'C-1000 로즈힙 100정',
         real: true,
-        offers: [ShopOffer('올리브영', 18000), ShopOffer('쿠팡', 18000), ShopOffer('아이허브', 18000)],
+        offers: [ShopOffer('아이허브', 11717, url: 'https://kr.iherb.com/pr/now-foods-c-1000-with-rose-hips-100-tablets/39672')],
       ),
       CatalogProduct(
         brand: '포레스타',
@@ -1203,9 +1203,9 @@ const List<CatalogCategory> catalogCategories = [
       CatalogProduct(
         id: 'lut_2',
         brand: '닥터스베스트',
-        name: '루테인 지아잔틴',
+        name: '루테인 루테맥스 2020 60정',
         real: true,
-        offers: [ShopOffer('올리브영', 22000), ShopOffer('쿠팡', 22000), ShopOffer('아이허브', 22000)],
+        offers: [ShopOffer('아이허브', 16203, url: 'https://kr.iherb.com/pr/doctor-s-best-lutein-lutemax-2020-60-softgels/63505')],
       ),
       CatalogProduct(
         brand: '리노바',
@@ -1349,9 +1349,9 @@ const List<CatalogCategory> catalogCategories = [
       CatalogProduct(
         id: 'milk_1',
         brand: '나우푸드',
-        name: '실리마린 밀크씨슬 300mg',
+        name: '밀크씨슬 추출물 300mg 200캡슐',
         real: true,
-        offers: [ShopOffer('올리브영', 28000), ShopOffer('쿠팡', 28000), ShopOffer('아이허브', 28000)],
+        offers: [ShopOffer('아이허브', 32912, url: 'https://kr.iherb.com/pr/now-foods-milk-thistle-extract-300-mg-200-veg-capsules/13870')],
       ),
       CatalogProduct(
         id: 'milk_2',
@@ -1436,9 +1436,9 @@ const List<CatalogCategory> catalogCategories = [
       CatalogProduct(
         id: 'cal_2',
         brand: '나우푸드',
-        name: '칼슘 & 마그네슘',
+        name: '칼슘 & 마그네슘 250정',
         real: true,
-        offers: [ShopOffer('올리브영', 20000), ShopOffer('쿠팡', 20000), ShopOffer('아이허브', 20000)],
+        offers: [ShopOffer('아이허브', 17653, url: 'https://kr.iherb.com/pr/now-foods-calcium-magnesium-250-tablets/453')],
       ),
       CatalogProduct(
         brand: '모노리아',
@@ -1516,9 +1516,9 @@ const List<CatalogCategory> catalogCategories = [
       CatalogProduct(
         id: 'cl_2',
         brand: '바닐라코',
-        name: '클린 잇 제로 클렌징 밤 100ml',
+        name: '클린 잇 제로 오리지널 클렌징 밤 100ml',
         real: true,
-        offers: [ShopOffer('올리브영', 22000), ShopOffer('쿠팡', 22000), ShopOffer('아이허브', 22000)],
+        offers: [ShopOffer('올리브영', 14800, originalPrice: 20000, url: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000202675')],
       ),
       CatalogProduct(
         brand: '세르뎀',
@@ -1589,9 +1589,9 @@ const List<CatalogCategory> catalogCategories = [
       CatalogProduct(
         id: 'mk_1',
         brand: '메디힐',
-        name: '티트리 케어 솔루션 에센셜 마스크 10매',
+        name: '에센셜 마스크팩 10매(7종 택1)',
         real: true,
-        offers: [ShopOffer('올리브영', 12000), ShopOffer('쿠팡', 12000), ShopOffer('아이허브', 12000)],
+        offers: [ShopOffer('올리브영', 10000, originalPrice: 20000, url: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000160736')],
       ),
       CatalogProduct(
         id: 'mk_2',
@@ -1669,9 +1669,9 @@ const List<CatalogCategory> catalogCategories = [
       CatalogProduct(
         id: 'am_1',
         brand: '스킨1004',
-        name: '마다가스카르 센텔라 앰플 100ml',
+        name: '마다가스카르 센텔라 앰플 100ml 대용량',
         real: true,
-        offers: [ShopOffer('올리브영', 22000), ShopOffer('쿠팡', 22000), ShopOffer('아이허브', 22000)],
+        offers: [ShopOffer('올리브영', 22100, originalPrice: 26000, url: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000255430')],
       ),
       CatalogProduct(
         brand: '아델핀',
@@ -1744,7 +1744,7 @@ const List<CatalogCategory> catalogCategories = [
         brand: '라네즈',
         name: '립 슬리핑 마스크 20g',
         real: true,
-        offers: [ShopOffer('올리브영', 20000), ShopOffer('쿠팡', 20000), ShopOffer('아이허브', 20000)],
+        offers: [ShopOffer('올리브영', 15400, originalPrice: 22000, url: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000001005046')],
       ),
       CatalogProduct(
         brand: '벨루아',
@@ -1888,9 +1888,9 @@ const List<CatalogCategory> catalogCategories = [
       CatalogProduct(
         id: 'vb_1',
         brand: '나우푸드',
-        name: '비타민B-50',
+        name: '비타민B-50 250캡슐',
         real: true,
-        offers: [ShopOffer('올리브영', 22000), ShopOffer('쿠팡', 22000), ShopOffer('아이허브', 22000)],
+        offers: [ShopOffer('아이허브', 34068, url: 'https://kr.iherb.com/pr/now-foods-b-50-250-veg-capsules/410')],
       ),
       CatalogProduct(
         brand: '포레스타',
@@ -2034,9 +2034,9 @@ const List<CatalogCategory> catalogCategories = [
       CatalogProduct(
         id: 'q10_1',
         brand: '닥터스베스트',
-        name: '코엔자임Q10 100mg',
+        name: '고흡수 CoQ10 100mg 120정',
         real: true,
-        offers: [ShopOffer('올리브영', 25000), ShopOffer('쿠팡', 25000), ShopOffer('아이허브', 25000)],
+        offers: [ShopOffer('아이허브', 26225, url: 'https://kr.iherb.com/pr/doctor-s-best-high-absorption-coq10-with-bioperine-100-mg-120-softgels/10930')],
       ),
       CatalogProduct(
         id: 'q10_2',
@@ -2114,16 +2114,16 @@ const List<CatalogCategory> catalogCategories = [
       CatalogProduct(
         id: 'glu_1',
         brand: '닥터스베스트',
-        name: '글루코사민 콘드로이틴 MSM',
+        name: '글루코사민 콘드로이틴 MSM 240캡슐',
         real: true,
-        offers: [ShopOffer('올리브영', 26000), ShopOffer('쿠팡', 26000), ShopOffer('아이허브', 26000)],
+        offers: [ShopOffer('아이허브', 40509, url: 'https://kr.iherb.com/pr/doctor-s-best-glucosamine-chondroitin-msm-with-optimsm-240-veggie-capsules/23')],
       ),
       CatalogProduct(
         id: 'glu_2',
         brand: '나우푸드',
-        name: '글루코사민 & 콘드로이틴',
+        name: '글루코사민 & 콘드로이틴 240캡슐',
         real: true,
-        offers: [ShopOffer('올리브영', 30000), ShopOffer('쿠팡', 30000), ShopOffer('아이허브', 30000)],
+        offers: [ShopOffer('아이허브', 48147, url: 'https://kr.iherb.com/pr/now-foods-glucosamine-chondroitin-240-capsules/568')],
       ),
       CatalogProduct(
         brand: '노바리프',
@@ -2500,9 +2500,9 @@ const List<CatalogCategory> catalogCategories = [
       CatalogProduct(
         id: 'ti_1',
         brand: '롬앤',
-        name: '쥬시 래스팅 틴트',
+        name: '더 쥬시 래스팅 틴트',
         real: true,
-        offers: [ShopOffer('올리브영', 12000), ShopOffer('쿠팡', 12000), ShopOffer('아이허브', 12000)],
+        offers: [ShopOffer('올리브영', 9900, originalPrice: 13000, url: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000241210')],
       ),
       CatalogProduct(
         id: 'ti_2',
