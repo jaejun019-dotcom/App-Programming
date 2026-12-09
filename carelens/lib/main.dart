@@ -1460,63 +1460,257 @@ class CatalogHomePage extends StatefulWidget {
 }
 
 class _CatalogHomePageState extends State<CatalogHomePage> {
+  final TextEditingController _searchController = TextEditingController();
   String _group = catalogGroups.first;
+  String _query = '';
 
-  Widget _buildCategoryCard(CatalogCategory category) {
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _openItem(CatalogProduct product, CatalogCategory category) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CatalogItemPage(
+          product: product,
+          category: category,
+          urlLauncher: widget.urlLauncher,
+        ),
+      ),
+    );
+  }
+
+  void _openCategory(CatalogCategory category) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CategoryPage(
+          category: category,
+          urlLauncher: widget.urlLauncher,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBanner() {
+    final color = groupColor(_group);
+    final totalProducts = catalogCategories.fold<int>(
+      0,
+      (sum, category) => sum + category.products.length,
+    );
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [color, Color.lerp(color, Colors.white, 0.35)!],
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '오늘은 어디가\n제일 쌀까요?',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    height: 1.25,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '올리브영 · 쿠팡 · 아이허브 가격을 한눈에\n예시 제품 $totalProducts개',
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            width: 64,
+            height: 64,
+            decoration: const BoxDecoration(
+              color: Colors.white24,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              _group == '화장품' ? Icons.spa_outlined : Icons.medication_outlined,
+              color: Colors.white,
+              size: 34,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSearchField() {
+    return TextField(
+      key: const Key('searchField'),
+      controller: _searchController,
+      onChanged: (value) => setState(() => _query = value.trim()),
+      decoration: InputDecoration(
+        hintText: '제품명이나 브랜드를 검색해 보세요',
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: _query.isEmpty
+            ? null
+            : IconButton(
+                tooltip: '지우기',
+                icon: const Icon(Icons.close),
+                onPressed: () {
+                  _searchController.clear();
+                  setState(() => _query = '');
+                },
+              ),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: borderColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: groupColor(_group), width: 1.5),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title, {String? trailing}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(top: 20, bottom: 10),
+      child: Row(
+        children: [
+          Text(
+            title,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+          ),
+          const Spacer(),
+          if (trailing != null)
+            Text(
+              trailing,
+              style: const TextStyle(color: mutedTextColor, fontSize: 12),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCategoryTile(CatalogCategory category) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => _openCategory(category),
+        child: Ink(
+          padding: const EdgeInsets.all(8),
+          decoration: cardDecoration(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  height: 84,
+                  width: double.infinity,
+                  child: ProductArt(
+                    kind: artKindFor(category.name, category.group),
+                    tint: artTintFor(category.name, category.group),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  category.name,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  '제품 ${category.products.length}개',
+                  style: const TextStyle(color: mutedTextColor, fontSize: 12),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDealCard(({CatalogProduct product, CatalogCategory category}) deal) {
+    final product = deal.product;
+    final offer = discountOffer(product)!;
+    final percent = discountPercent(offer);
+    return SizedBox(
+      width: 150,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => CategoryPage(
-                category: category,
-                urlLauncher: widget.urlLauncher,
-              ),
-            ),
-          ),
+          onTap: () => _openItem(product, deal.category),
           child: Ink(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(8),
             decoration: cardDecoration(),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: SizedBox(
-                    width: 64,
-                    height: 64,
-                    child: ProductArt(
-                      kind: artKindFor(category.name, category.group),
-                      tint: artTintFor(category.name, category.group),
-                    ),
-                  ),
+                CatalogPhoto(
+                  product: product,
+                  group: deal.category.group,
+                  categoryName: deal.category.name,
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        category.name,
+                const SizedBox(height: 6),
+                Text(
+                  product.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, height: 1.2),
+                ),
+                const Spacer(),
+                Row(
+                  children: [
+                    Text(
+                      '$percent%',
+                      style: const TextStyle(
+                        color: redColor,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        formatWon(offer.price),
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 17,
+                          fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '제품 ${category.products.length}개',
-                        style: const TextStyle(
-                          color: mutedTextColor,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const Icon(Icons.chevron_right, color: mutedTextColor),
+                const SizedBox(height: 2),
+                SiteBadge(site: offer.site, compact: true),
               ],
             ),
           ),
@@ -1525,12 +1719,139 @@ class _CatalogHomePageState extends State<CatalogHomePage> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildSearchResult(
+    ({CatalogProduct product, CatalogCategory category}) hit,
+  ) {
+    final product = hit.product;
+    final lowest = product.lowestOffer;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => _openItem(product, hit.category),
+          child: Ink(
+            padding: const EdgeInsets.all(10),
+            decoration: cardDecoration(),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox(
+                    width: 64,
+                    height: 64,
+                    child: ProductArt(
+                      kind: artKindFor(hit.category.name, hit.category.group),
+                      tint: artTintFor(product.name, hit.category.group),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${hit.category.name} · ${product.brand}',
+                        style: const TextStyle(
+                          color: mutedTextColor,
+                          fontSize: 12,
+                        ),
+                      ),
+                      Text(
+                        product.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Text(
+                            formatWon(lowest.price),
+                            style: const TextStyle(
+                              color: redColor,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          for (final offer in product.offers)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 4),
+                              child: SiteBadge(site: offer.site, compact: true),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildBrowse() {
     final categories = [
       for (final category in catalogCategories)
         if (category.group == _group) category,
     ];
+    final deals = dealsOf(_group);
+    return [
+      _buildSectionTitle('$_group 카테고리'),
+      GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 200,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          mainAxisExtent: 152,
+        ),
+        itemCount: categories.length,
+        itemBuilder: (context, index) => _buildCategoryTile(categories[index]),
+      ),
+      if (deals.isNotEmpty) ...[
+        _buildSectionTitle('지금 할인 중', trailing: '예시 가격 기준'),
+        SizedBox(
+          height: 250,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: deals.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (context, index) => _buildDealCard(deals[index]),
+          ),
+        ),
+      ],
+    ];
+  }
+
+  List<Widget> _buildSearchResults() {
+    final hits = searchCatalog(_query);
+    if (hits.isEmpty) {
+      return [
+        const Padding(
+          padding: EdgeInsets.only(top: 40),
+          child: Center(
+            child: Text(
+              '검색 결과가 없어요',
+              style: TextStyle(color: mutedTextColor),
+            ),
+          ),
+        ),
+      ];
+    }
+    return [
+      _buildSectionTitle('검색 결과', trailing: '${hits.length}개'),
+      for (final hit in hits) _buildSearchResult(hit),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: groupColor(_group),
@@ -1543,36 +1864,84 @@ class _CatalogHomePageState extends State<CatalogHomePage> {
           ],
         ),
       ),
-      body: Padding(
+      body: ListView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<String>(
-                segments: [
-                  for (final group in catalogGroups)
-                    ButtonSegment<String>(value: group, label: Text(group)),
-                ],
-                selected: {_group},
-                onSelectionChanged: (selected) =>
-                    setState(() => _group = selected.first),
-              ),
+        children: [
+          _buildBanner(),
+          const SizedBox(height: 14),
+          _buildSearchField(),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<String>(
+              segments: [
+                for (final group in catalogGroups)
+                  ButtonSegment<String>(value: group, label: Text(group)),
+              ],
+              selected: {_group},
+              onSelectionChanged: (selected) =>
+                  setState(() => _group = selected.first),
             ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: ListView(
-                children: [
-                  for (final category in categories)
-                    _buildCategoryCard(category),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+          ..._query.isEmpty ? _buildBrowse() : _buildSearchResults(),
+        ],
       ),
     );
   }
+}
+
+/// Offer with the biggest discount for [product], or null without a discount.
+ShopOffer? discountOffer(CatalogProduct product) {
+  ShopOffer? best;
+  for (final offer in product.offers) {
+    if (offer.originalPrice == null) continue;
+    if (best == null || discountPercent(offer) > discountPercent(best)) {
+      best = offer;
+    }
+  }
+  return best;
+}
+
+/// Discount of [offer] in percent (0 when it has no original price).
+int discountPercent(ShopOffer offer) {
+  final original = offer.originalPrice;
+  if (original == null || original <= 0) return 0;
+  return ((original - offer.price) * 100 / original).round();
+}
+
+/// Discounted products of one group, biggest discount first.
+List<({CatalogProduct product, CatalogCategory category})> dealsOf(
+  String group, {
+  int limit = 8,
+}) {
+  final deals = <({CatalogProduct product, CatalogCategory category})>[
+    for (final category in catalogCategories)
+      if (category.group == group)
+        for (final product in category.products)
+          if (discountOffer(product) != null)
+            (product: product, category: category),
+  ];
+  deals.sort(
+    (a, b) => discountPercent(discountOffer(b.product)!)
+        .compareTo(discountPercent(discountOffer(a.product)!)),
+  );
+  return deals.take(limit).toList();
+}
+
+/// Catalog products whose name or brand contains [query].
+List<({CatalogProduct product, CatalogCategory category})> searchCatalog(
+  String query,
+) {
+  final needle = query.trim().toLowerCase();
+  if (needle.isEmpty) return const [];
+  return [
+    for (final category in catalogCategories)
+      for (final product in category.products)
+        if (product.name.toLowerCase().contains(needle) ||
+            product.brand.toLowerCase().contains(needle) ||
+            category.name.toLowerCase().contains(needle))
+          (product: product, category: category),
+  ];
 }
 
 const Map<String, Color> siteColors = {
@@ -2527,6 +2896,50 @@ class _ProductListPageState extends State<ProductListPage> {
     );
   }
 
+  Widget _buildSummary() {
+    final recordCount = _products.fold<int>(
+      0,
+      (sum, product) => sum + product.records.length,
+    );
+    Widget stat(String label, String value) => Expanded(
+          child: Column(
+            children: [
+              Text(
+                value,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
+              ),
+            ],
+          ),
+        );
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [tealColor, Color(0xFF3FA79B)],
+        ),
+      ),
+      child: Row(
+        children: [
+          stat('내 제품', '${_products.length}'),
+          Container(width: 1, height: 36, color: Colors.white30),
+          stat('가격 기록', '$recordCount'),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -2545,9 +2958,24 @@ class _ProductListPageState extends State<ProductListPage> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
+            _buildSummary(),
+            const SizedBox(height: 12),
             Expanded(
               child: _products.isEmpty
-                  ? const Center(child: Text('제품을 추가해 주세요'))
+                  ? const Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.inventory_2_outlined,
+                            size: 48,
+                            color: mutedTextColor,
+                          ),
+                          SizedBox(height: 8),
+                          Text('제품을 추가해 주세요'),
+                        ],
+                      ),
+                    )
                   : ListView.builder(
                       itemCount: _products.length,
                       itemBuilder: (context, index) =>

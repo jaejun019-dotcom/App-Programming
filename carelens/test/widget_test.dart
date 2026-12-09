@@ -465,4 +465,37 @@ void main() {
       }
     }
   });
+
+  testWidgets('홈에서 제품을 검색하면 결과가 나오고 지우면 카테고리로 돌아간다', (tester) async {
+    useTallScreen(tester);
+    await tester.pumpWidget(const CareLensApp());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('searchField')), '알지오일');
+    await tester.pumpAndSettle();
+
+    expect(find.text('검색 결과'), findsOneWidget);
+    expect(find.text('식물성 알지오일 오메가3'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('searchField')), '없는제품이름');
+    await tester.pumpAndSettle();
+    expect(find.text('검색 결과가 없어요'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('searchField')), '');
+    await tester.pumpAndSettle();
+    expect(find.text('영양제 카테고리'), findsOneWidget);
+  });
+
+  test('할인 제품은 할인율이 큰 순서로 나온다', () {
+    final deals = dealsOf('영양제');
+
+    expect(deals, isNotEmpty);
+    for (final deal in deals) {
+      expect(discountOffer(deal.product), isNotNull);
+    }
+    final percents = [
+      for (final deal in deals) discountPercent(discountOffer(deal.product)!),
+    ];
+    expect(percents, orderedEquals([...percents]..sort((a, b) => b.compareTo(a))));
+  });
 }
