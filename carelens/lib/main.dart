@@ -76,18 +76,28 @@ class PriceRecord {
     required this.shop,
     required this.price,
     required this.date,
+    this.purchased = false,
   });
 
   final String shop;
   final int price;
   final String date; // yyyy-MM-dd
 
-  Map<String, dynamic> toJson() => {'shop': shop, 'price': price, 'date': date};
+  /// 내가 실제로 산 가격인지. 다른 판매처 가격과 비교하는 기준이 된다.
+  final bool purchased;
+
+  Map<String, dynamic> toJson() => {
+    'shop': shop,
+    'price': price,
+    'date': date,
+    if (purchased) 'purchased': true,
+  };
 
   factory PriceRecord.fromJson(Map<String, dynamic> json) => PriceRecord(
     shop: json['shop'] as String,
     price: (json['price'] as num).toInt(),
     date: json['date'] as String,
+    purchased: json['purchased'] == true,
   );
 }
 
@@ -126,6 +136,16 @@ class Product {
     return best;
   }
 
+  /// 비교 기준: 가장 최근에 산 가격. 산 기록이 없으면 null.
+  PriceRecord? lastPurchase() {
+    PriceRecord? best;
+    for (final r in records) {
+      if (!r.purchased) continue;
+      if (best == null || r.date.compareTo(best.date) >= 0) best = r;
+    }
+    return best;
+  }
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
@@ -141,6 +161,61 @@ class Product {
         .map((e) => PriceRecord.fromJson(e as Map<String, dynamic>))
         .toList(),
   );
+}
+
+/// 다른 판매처 가격 한 건.
+class MarketPrice {
+  const MarketPrice({required this.shop, required this.price});
+
+  final String shop;
+  final int price;
+}
+
+/// 다른 판매처 가격을 알려 주는 곳.
+/// 지금은 쇼핑몰 공개 API를 쓸 수 없어 [ExamplePriceSource]가 임시 값을 만든다.
+/// 실제 API(예: 네이버 쇼핑 검색)를 붙일 때 이 인터페이스만 구현해 바꾸면 된다.
+abstract class PriceSource {
+  const PriceSource();
+
+  /// 화면에 '예시 가격' 안내를 띄울지.
+  bool get isExample;
+
+  /// 제품의 판매처별 가격. 알 수 없으면 빈 목록.
+  List<MarketPrice> pricesFor(Product product);
+}
+
+/// 시연용 임시 가격. 처음 기록한 가격을 기준으로 판매처마다 -12%~+12% 사이 값을
+/// 100원 단위로 만든다. 제품 이름과 판매처가 같으면 항상 같은 값이 나온다.
+class ExamplePriceSource extends PriceSource {
+  const ExamplePriceSource();
+
+  @override
+  bool get isExample => true;
+
+  static int _hash(String s) {
+    var h = 0x811c9dc5; // FNV-1a (플랫폼마다 같은 값)
+    for (final c in s.codeUnits) {
+      h = ((h ^ c) * 0x01000193) & 0xffffffff;
+    }
+    return h;
+  }
+
+  @override
+  List<MarketPrice> pricesFor(Product product) {
+    if (product.records.isEmpty) return const [];
+    final base = product.records.first.price;
+    return [
+      for (final shop in shopNames)
+        MarketPrice(
+          shop: shop,
+          price:
+              (((base * (88 + _hash('${product.name}|$shop') % 25)) / 100 / 100)
+                          .round() *
+                      100)
+                  .clamp(100, 999999999),
+        ),
+    ]..sort((a, b) => a.price.compareTo(b.price));
+  }
 }
 
 class ProductStore extends ChangeNotifier {
@@ -246,13 +321,13 @@ class ProductStore extends ChangeNotifier {
 
     add('닥터지 레드 블레미쉬 수딩 크림', '화장품', [
       PriceRecord(shop: '쿠팡', price: 24500, date: ago(6)),
-      PriceRecord(shop: '쿠팡', price: 22900, date: ago(1)),
+      PriceRecord(shop: '쿠팡', price: 22900, date: ago(1), purchased: true),
       PriceRecord(shop: '올리브영', price: 27600, date: ago(3)),
       PriceRecord(shop: '네이버 쇼핑', price: 23800, date: ago(2)),
     ]);
     add('종근당건강 프로메가 오메가3', '영양제', [
       PriceRecord(shop: '올리브영', price: 20900, date: ago(4)),
-      PriceRecord(shop: '쿠팡', price: 21500, date: ago(2)),
+      PriceRecord(shop: '쿠팡', price: 21500, date: ago(2), purchased: true),
       PriceRecord(shop: 'iHerb', price: 19800, date: ago(5)),
     ]);
     add('라운드랩 자작나무 선크림', '화장품', []);
@@ -285,10 +360,12 @@ class CareLensApp extends StatelessWidget {
     super.key,
     required this.store,
     this.launcher = defaultLauncher,
+    this.priceSource = const ExamplePriceSource(),
   });
 
   final ProductStore store;
   final UrlLauncher launcher;
+  final PriceSource priceSource;
 
   @override
   Widget build(BuildContext context) {
@@ -329,7 +406,11 @@ class CareLensApp extends StatelessWidget {
           ),
         ),
       ),
-      home: HomePage(store: store, launcher: launcher),
+      home: HomePage(
+        store: store,
+        launcher: launcher,
+        priceSource: priceSource,
+      ),
     );
   }
 }
@@ -501,10 +582,16 @@ class HeaderActions extends StatelessWidget {
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.store, required this.launcher});
+  const HomePage({
+    super.key,
+    required this.store,
+    required this.launcher,
+    this.priceSource = const ExamplePriceSource(),
+  });
 
   final ProductStore store;
   final UrlLauncher launcher;
+  final PriceSource priceSource;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -644,6 +731,7 @@ class _HomePageState extends State<HomePage> {
                           store: store,
                           productId: p.id,
                           launcher: widget.launcher,
+                          priceSource: widget.priceSource,
                         ),
                       ),
                     ),
@@ -933,11 +1021,13 @@ class DetailPage extends StatelessWidget {
     required this.store,
     required this.productId,
     required this.launcher,
+    this.priceSource = const ExamplePriceSource(),
   });
 
   final ProductStore store;
   final int productId;
   final UrlLauncher launcher;
+  final PriceSource priceSource;
 
   Future<void> _addPrice(BuildContext context) async {
     final record = await showDialog<PriceRecord>(
@@ -1108,6 +1198,12 @@ class DetailPage extends StatelessWidget {
                   diff: r.price - (lowPrice ?? r.price),
                   onGo: () => openShop(context, launcher, r.shop, p.name),
                 ),
+              const SizedBox(height: 24),
+              MarketCompare(
+                product: p,
+                source: priceSource,
+                onGo: (shop) => openShop(context, launcher, shop, p.name),
+              ),
               if (history.isNotEmpty) ...[
                 const SizedBox(height: 24),
                 SectionTitle('전체 기록 ${history.length}건'),
@@ -1393,6 +1489,7 @@ class HistoryRow extends StatelessWidget {
               style: const TextStyle(color: Colors.black54),
             ),
           ),
+          if (record.purchased) const SmallTag('구매'),
           IconButton(
             key: deleteKey,
             tooltip: '기록 삭제',
@@ -1418,6 +1515,7 @@ class _AddPriceDialogState extends State<AddPriceDialog> {
   final _price = TextEditingController();
   String _shop = shopNames.first;
   DateTime _date = DateTime.now();
+  bool _purchased = false;
   String? _error;
 
   @override
@@ -1455,7 +1553,12 @@ class _AddPriceDialogState extends State<AddPriceDialog> {
     }
     Navigator.pop(
       context,
-      PriceRecord(shop: shop, price: price, date: dateString(_date)),
+      PriceRecord(
+        shop: shop,
+        price: price,
+        date: dateString(_date),
+        purchased: _purchased,
+      ),
     );
   }
 
@@ -1528,6 +1631,16 @@ class _AddPriceDialogState extends State<AddPriceDialog> {
               ),
             ],
           ),
+          CheckboxListTile(
+            key: const Key('purchasedCheck'),
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _purchased,
+            onChanged: (v) => setState(() => _purchased = v ?? false),
+            title: const Text('내가 산 가격이에요'),
+            subtitle: const Text('다른 판매처 가격과 비교하는 기준이 돼요'),
+          ),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -1550,6 +1663,168 @@ class _AddPriceDialogState extends State<AddPriceDialog> {
           child: const Text('기록하기'),
         ),
       ],
+    );
+  }
+}
+
+class SmallTag extends StatelessWidget {
+  const SmallTag(this.text, {super.key, this.color = _teal});
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: color,
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
+/// 내가 산 가격과 다른 판매처 가격을 나란히 비교한다.
+class MarketCompare extends StatelessWidget {
+  const MarketCompare({
+    super.key,
+    required this.product,
+    required this.source,
+    required this.onGo,
+  });
+
+  final Product product;
+  final PriceSource source;
+  final void Function(String shop) onGo;
+
+  @override
+  Widget build(BuildContext context) {
+    final market = source.pricesFor(product);
+    final mine = product.lastPurchase();
+    final title = Row(
+      children: [
+        const Text(
+          '다른 판매처 가격',
+          style: TextStyle(fontWeight: FontWeight.bold, color: _ink),
+        ),
+        if (source.isExample) ...[
+          const SizedBox(width: 6),
+          const SmallTag('예시', color: Color(0xFFB45309)),
+        ],
+      ],
+    );
+
+    if (market.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          title,
+          const SizedBox(height: 8),
+          const Text(
+            '가격을 하나 기록하면 다른 판매처 가격과 비교해 드려요.',
+            key: Key('marketEmpty'),
+            style: TextStyle(color: _muted, fontSize: 13),
+          ),
+        ],
+      );
+    }
+
+    final cheaper = mine == null
+        ? 0
+        : market.where((m) => m.price < mine.price).length;
+    return Column(
+      key: const Key('marketCompare'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        title,
+        const SizedBox(height: 4),
+        Text(
+          mine == null
+              ? '가격을 기록할 때 "내가 산 가격이에요"를 체크하면 비교해 드려요.'
+              : '내가 산 가격 ${formatWon(mine.price)} (${mine.shop}, ${mine.date}) 기준 · '
+                    '${cheaper == 0 ? '더 싼 곳이 없어요' : '더 싼 곳 $cheaper곳'}',
+          key: const Key('marketBase'),
+          style: const TextStyle(color: _muted, fontSize: 13),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: _line),
+          ),
+          child: Column(
+            children: [
+              for (var i = 0; i < market.length; i++) ...[
+                if (i > 0) const Divider(height: 1, color: _line),
+                _row(market[i], mine),
+              ],
+            ],
+          ),
+        ),
+        if (source.isExample)
+          const Padding(
+            padding: EdgeInsets.only(top: 6),
+            child: Text(
+              '쇼핑몰 공개 API를 쓸 수 없어 시연용으로 임시로 채운 가격이에요.',
+              key: Key('exampleNotice'),
+              style: TextStyle(color: Color(0xFFB45309), fontSize: 12),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _row(MarketPrice m, PriceRecord? mine) {
+    final diff = mine == null ? 0 : m.price - mine.price;
+    final (label, color) = mine == null
+        ? ('', _muted)
+        : diff < 0
+        ? ('${formatWon(-diff)} 더 싸요', _tealDark)
+        : diff > 0
+        ? ('${formatWon(diff)} 더 비싸요', Colors.red.shade400)
+        : ('산 가격과 같아요', _muted);
+    return Padding(
+      key: Key('market_${m.shop}'),
+      padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  m.shop,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                if (label.isNotEmpty)
+                  Text(label, style: TextStyle(color: color, fontSize: 12)),
+              ],
+            ),
+          ),
+          Text(
+            formatWon(m.price),
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              color: diff < 0 ? _tealDark : _ink,
+            ),
+          ),
+          TextButton(
+            key: Key('marketGo_${m.shop}'),
+            onPressed: () => onGo(m.shop),
+            child: const Text('보기'),
+          ),
+        ],
+      ),
     );
   }
 }

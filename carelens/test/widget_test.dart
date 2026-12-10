@@ -282,6 +282,82 @@ void main() {
     expect(find.textContaining('페이지를 열지 못했어요'), findsOneWidget);
   });
 
+  test('예시 가격: 항상 같은 값, 기준가 ±12%, 100원 단위', () {
+    final p = Product(
+      id: 1,
+      name: '수딩 크림',
+      category: '화장품',
+      records: [
+        const PriceRecord(shop: '쿠팡', price: 24500, date: '2026-12-01'),
+      ],
+    );
+    const src = ExamplePriceSource();
+    final a = src.pricesFor(p);
+    final b = src.pricesFor(p);
+    expect(a.map((m) => m.shop).toSet(), shopNames.toSet());
+    expect(a.map((m) => m.price), b.map((m) => m.price));
+    for (final m in a) {
+      expect(m.price % 100, 0);
+      expect(m.price, inInclusiveRange(21500, 27500));
+    }
+    expect(src.pricesFor(Product(id: 2, name: 'x', category: '화장품')), isEmpty);
+  });
+
+  test('구매 표시는 저장되고, 예전 데이터는 구매 아님으로 읽는다', () {
+    const r = PriceRecord(
+      shop: '쿠팡',
+      price: 100,
+      date: '2026-12-01',
+      purchased: true,
+    );
+    expect(PriceRecord.fromJson(r.toJson()).purchased, isTrue);
+    final old = PriceRecord.fromJson({
+      'shop': '쿠팡',
+      'price': 100,
+      'date': '2026-12-01',
+    });
+    expect(old.purchased, isFalse);
+  });
+
+  testWidgets('내가 산 가격과 다른 판매처 예시 가격 비교', (tester) async {
+    final (store, opened) = await pumpApp(tester);
+    await addProduct(tester, '수딩 크림', '화장품');
+    await tester.tap(find.text('수딩 크림'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('marketEmpty')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('addPriceButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('priceField')), '24500');
+    await tester.tap(find.byKey(const Key('purchasedCheck')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('savePrice')));
+    await tester.pumpAndSettle();
+
+    final p = store.products.single;
+    expect(p.lastPurchase()!.price, 24500);
+    final market = const ExamplePriceSource().pricesFor(p);
+    final cheaper = market.where((m) => m.price < 24500).length;
+    expect(find.textContaining('내가 산 가격 24,500원 (쿠팡,'), findsOneWidget);
+    expect(
+      find.textContaining(cheaper == 0 ? '더 싼 곳이 없어요' : '더 싼 곳 $cheaper곳'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('exampleNotice')), findsOneWidget);
+    expect(find.text('구매'), findsOneWidget);
+
+    final first = market.first;
+    final diff = first.price - 24500;
+    if (diff != 0) {
+      expect(
+        find.text('${formatWon(diff.abs())} 더 ${diff < 0 ? '싸요' : '비싸요'}'),
+        findsWidgets,
+      );
+    }
+    await tester.tap(find.byKey(Key('marketGo_${first.shop}')));
+    expect(opened.last, shopUrl(first.shop, '수딩 크림'));
+  });
+
   test('저장한 데이터를 다시 불러온다', () async {
     SharedPreferences.setMockInitialValues({});
     final a = ProductStore();
