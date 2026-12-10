@@ -192,10 +192,11 @@ class ExamplePriceSource extends PriceSource {
   @override
   bool get isExample => true;
 
+  /// 웹(JavaScript)과 앱에서 같은 값이 나오도록, 중간값이 2^53을 넘지 않는 해시를 쓴다.
   static int _hash(String s) {
-    var h = 0x811c9dc5; // FNV-1a (플랫폼마다 같은 값)
+    var h = 7;
     for (final c in s.codeUnits) {
-      h = ((h ^ c) * 0x01000193) & 0xffffffff;
+      h = (h * 31 + c) % 1000000007;
     }
     return h;
   }

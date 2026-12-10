@@ -323,6 +323,11 @@ void main() {
       expect(m.price, inInclusiveRange(21500, 27500));
     }
     expect(src.pricesFor(Product(id: 2, name: 'x', category: '화장품')), isEmpty);
+
+    // 발표 시연 숫자를 고정한다 (웹과 앱에서 같은 값이어야 함).
+    final demo = {for (final m in a) m.shop: m.price};
+    expect(demo['네이버 쇼핑'], 23800);
+    expect(demo['iHerb'], 24700);
   });
 
   test('구매 표시는 저장되고, 예전 데이터는 구매 아님으로 읽는다', () {
