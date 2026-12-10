@@ -38,11 +38,7 @@ Future<void> addProduct(WidgetTester tester, String name, String cat) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> addPrice(
-  WidgetTester tester,
-  String shop,
-  String price,
-) async {
+Future<void> addPrice(WidgetTester tester, String shop, String price) async {
   await tester.tap(find.byKey(const Key('addPriceButton')));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(Key('shopChip_$shop')));
@@ -60,7 +56,10 @@ void main() {
     );
     expect(shopUrl('올리브영', 'a').host, 'www.oliveyoung.co.kr');
     expect(shopUrl('네이버 쇼핑', 'a').host, 'search.shopping.naver.com');
-    expect(shopUrl('iHerb', 'a').toString(), 'https://kr.iherb.com/search?kw=a');
+    expect(
+      shopUrl('iHerb', 'a').toString(),
+      'https://kr.iherb.com/search?kw=a',
+    );
     final custom = shopUrl('무신사', 'a');
     expect(custom.host, 'search.naver.com');
     expect(custom.queryParameters['query'], '무신사 a');
@@ -195,6 +194,92 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.products, isEmpty);
     expect(find.text('제품을 추가해 주세요'), findsOneWidget);
+  });
+
+  testWidgets('가격 입력에 쉼표가 자동으로 들어간다', (tester) async {
+    await pumpApp(tester);
+    await addProduct(tester, '토너', '화장품');
+    await tester.tap(find.text('토너'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('addPriceButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('priceField')), '1234567');
+    await tester.pump();
+    expect(find.text('1,234,567'), findsOneWidget);
+  });
+
+  testWidgets('가격 기록 삭제와 되돌리기', (tester) async {
+    final (store, _) = await pumpApp(tester);
+    await addProduct(tester, '수딩 크림', '화장품');
+    await tester.tap(find.text('수딩 크림'));
+    await tester.pumpAndSettle();
+    await addPrice(tester, '쿠팡', '24500');
+    await addPrice(tester, '올리브영', '22900');
+    expect(find.byKey(const Key('shop_올리브영')), findsOneWidget);
+
+    // 올리브영 기록(두 번째로 입력, 인덱스 1)을 지우면 쿠팡이 최저가가 된다.
+    await tester.tap(find.byKey(const Key('deleteRecord_1')));
+    await tester.pumpAndSettle();
+    expect(store.products.single.records.length, 1);
+    expect(find.byKey(const Key('shop_올리브영')), findsNothing);
+    expect(store.products.single.lowest()!.shop, '쿠팡');
+
+    await tester.tap(find.text('되돌리기'));
+    await tester.pumpAndSettle();
+    expect(store.products.single.records.length, 2);
+    expect(store.products.single.lowest()!.shop, '올리브영');
+  });
+
+  testWidgets('제품 삭제와 되돌리기', (tester) async {
+    final (store, _) = await pumpApp(tester);
+    await addProduct(tester, '선크림', '화장품');
+    await tester.tap(find.text('선크림'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('deleteProductButton')));
+    await tester.pumpAndSettle();
+    expect(store.products, isEmpty);
+    expect(find.text('제품을 추가해 주세요'), findsOneWidget);
+
+    await tester.tap(find.text('되돌리기'));
+    await tester.pumpAndSettle();
+    expect(find.text('선크림'), findsOneWidget);
+  });
+
+  testWidgets('검색과 카테고리 필터', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('sampleButton')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('filter_영양제')));
+    await tester.pumpAndSettle();
+    expect(find.text('종근당건강 프로메가 오메가3'), findsOneWidget);
+    expect(find.text('라운드랩 자작나무 선크림'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('filter_전체')));
+    await tester.enterText(find.byKey(const Key('searchField')), '선크림');
+    await tester.pumpAndSettle();
+    expect(find.text('라운드랩 자작나무 선크림'), findsOneWidget);
+    expect(find.text('종근당건강 프로메가 오메가3'), findsNothing);
+
+    await tester.enterText(find.byKey(const Key('searchField')), '없는제품');
+    await tester.pumpAndSettle();
+    expect(find.text('조건에 맞는 제품이 없어요'), findsOneWidget);
+  });
+
+  testWidgets('쇼핑몰을 열지 못하면 안내한다', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    useTallScreen(tester);
+    final store = ProductStore();
+    await tester.pumpWidget(
+      CareLensApp(store: store, launcher: (_) async => false),
+    );
+    await addProduct(tester, '토너', '화장품');
+    await tester.tap(find.text('토너'));
+    await tester.pumpAndSettle();
+    await addPrice(tester, 'iHerb', '15000');
+    await tester.tap(find.byKey(const Key('goLowestButton')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('페이지를 열지 못했어요'), findsOneWidget);
   });
 
   test('저장한 데이터를 다시 불러온다', () async {
