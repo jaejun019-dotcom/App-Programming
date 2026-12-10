@@ -419,6 +419,40 @@ void main() {
     expect(prefs.containsKey('carelens_mvp_v1'), isFalse);
   });
 
+  testWidgets('발표 시연: 쿠팡 24,500원(산 가격) + 올리브영 22,900원', (tester) async {
+    final (_, opened) = await pumpApp(tester);
+    await addProduct(tester, '수딩 크림', '화장품');
+    await tester.tap(find.text('수딩 크림'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('addPriceButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('priceField')), '24500');
+    await tester.tap(find.byKey(const Key('purchasedCheck')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('savePrice')));
+    await tester.pumpAndSettle();
+    await addPrice(tester, '올리브영', '22900');
+
+    // (1) 맨 위: 내가 산 가격과 더 싸게 살 수 있는 곳
+    final verdict = tester.widget<Text>(
+      find.byKey(const Key('purchaseVerdict')),
+    );
+    expect(verdict.data, '지금 올리브영에서 1,600원 더 싸게 살 수 있어요');
+    // (2) 올리브영에 최저가 배지
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('shop_올리브영')),
+        matching: find.text('최저가'),
+      ),
+      findsOneWidget,
+    );
+    // (3) 바로가기가 올리브영 검색을 연다
+    await tester.tap(find.byKey(const Key('goLowestButton')));
+    expect(opened.last.host, 'www.oliveyoung.co.kr');
+    expect(opened.last.queryParameters['query'], '수딩 크림');
+  });
+
   test('저장한 데이터를 다시 불러온다', () async {
     SharedPreferences.setMockInitialValues({});
     final a = ProductStore();
