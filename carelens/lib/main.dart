@@ -218,6 +218,50 @@ class ExamplePriceSource extends PriceSource {
   }
 }
 
+/// 판매처별 가격 목록의 한 줄: 내가 기록한 가격이거나, 기록이 없는 판매처의 예시 가격.
+class ShopPrice {
+  const ShopPrice({
+    required this.shop,
+    required this.price,
+    this.date,
+    this.isExample = false,
+    this.purchased = false,
+  });
+
+  final String shop;
+  final int price;
+  final String? date;
+  final bool isExample;
+  final bool purchased;
+}
+
+/// 내 기록(판매처별 현재 가격)에, 기록하지 않은 판매처의 예시 가격을 더해 싼 순서로 돌려준다.
+/// 같은 가격이면 내 기록이 앞선다.
+List<ShopPrice> mergedPrices(Product product, PriceSource source) {
+  final mine = [
+    for (final r in product.currentPrices())
+      ShopPrice(
+        shop: r.shop,
+        price: r.price,
+        date: r.date,
+        purchased: r.purchased,
+      ),
+  ];
+  final recorded = {for (final m in mine) m.shop};
+  final all = [
+    ...mine,
+    for (final m in source.pricesFor(product))
+      if (!recorded.contains(m.shop))
+        ShopPrice(shop: m.shop, price: m.price, isExample: source.isExample),
+  ];
+  // List.sort는 안정 정렬이 아니므로 동률일 때 순서를 직접 정한다.
+  final order = {for (var i = 0; i < all.length; i++) all[i]: i};
+  return all..sort((a, b) {
+    final c = a.price.compareTo(b.price);
+    return c != 0 ? c : order[a]!.compareTo(order[b]!);
+  });
+}
+
 class ProductStore extends ChangeNotifier {
   final List<Product> products = [];
   int _nextId = 1;
@@ -354,6 +398,7 @@ const _tealSoft = Color(0xFFF0FDFA);
 const _line = Color(0xFFE2E8F0);
 const _ink = Color(0xFF0F172A);
 const _muted = Color(0xFF64748B);
+const _amber = Color(0xFFB45309);
 
 class CareLensApp extends StatelessWidget {
   const CareLensApp({
@@ -725,6 +770,7 @@ class _HomePageState extends State<HomePage> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: ProductCard(
                     product: p,
+                    priceSource: widget.priceSource,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => DetailPage(
@@ -822,19 +868,22 @@ class EmptyGuide extends StatelessWidget {
 }
 
 class ProductCard extends StatelessWidget {
-  const ProductCard({super.key, required this.product, required this.onTap});
+  const ProductCard({
+    super.key,
+    required this.product,
+    required this.onTap,
+    this.priceSource = const ExamplePriceSource(),
+  });
 
   final Product product;
   final VoidCallback onTap;
+  final PriceSource priceSource;
 
   @override
   Widget build(BuildContext context) {
-    final current = product.currentPrices();
-    final low = product.lowest();
-    final saving = current.length < 2
-        ? 0
-        : current.map((r) => r.price).reduce((a, b) => a > b ? a : b) -
-              low!.price;
+    final current = mergedPrices(product, priceSource);
+    final low = current.isEmpty ? null : current.first;
+    final saving = current.length < 2 ? 0 : current.last.price - low!.price;
     return Card(
       key: Key('product_${product.id}'),
       margin: EdgeInsets.zero,
@@ -899,7 +948,10 @@ class ProductCard extends StatelessWidget {
                                 fontSize: 15,
                               ),
                             ),
-                            TextSpan(text: ' · ${low.shop}'),
+                            TextSpan(
+                              text:
+                                  ' · ${low.shop}${low.isExample ? ' (예시)' : ''}',
+                            ),
                           ],
                         ),
                       ),
@@ -1092,9 +1144,9 @@ class DetailPage extends StatelessWidget {
         builder: (context, _) {
           final p = store.byId(productId);
           if (p == null) return const SizedBox.shrink();
-          final prices = p.currentPrices()
-            ..sort((a, b) => a.price.compareTo(b.price));
+          final prices = mergedPrices(p, priceSource);
           final lowPrice = prices.isEmpty ? null : prices.first.price;
+          final mine = p.lastPurchase();
           final history =
               [for (var i = 0; i < p.records.length; i++) (i, p.records[i])]
                 ..sort((a, b) {
@@ -1129,7 +1181,7 @@ class DetailPage extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              LowestSummary(prices: prices),
+              PurchaseSummary(purchase: mine, prices: prices),
               const SizedBox(height: 12),
               FilledButton(
                 key: const Key('goLowestButton'),
@@ -1176,7 +1228,7 @@ class DetailPage extends StatelessWidget {
                 child: const Text('+ 가격 기록하기'),
               ),
               const SizedBox(height: 28),
-              const SectionTitle('판매처별 현재 가격'),
+              const SectionTitle('판매처별 가격'),
               if (prices.isEmpty)
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 40),
@@ -1193,17 +1245,18 @@ class DetailPage extends StatelessWidget {
                 ),
               for (final r in prices)
                 ShopTile(
-                  record: r,
+                  item: r,
                   isLowest: r.price == lowPrice,
+                  purchasePrice: mine?.price,
                   diff: r.price - (lowPrice ?? r.price),
                   onGo: () => openShop(context, launcher, r.shop, p.name),
                 ),
-              const SizedBox(height: 24),
-              MarketCompare(
-                product: p,
-                source: priceSource,
-                onGo: (shop) => openShop(context, launcher, shop, p.name),
-              ),
+              if (prices.any((r) => r.isExample))
+                const Text(
+                  '예시 가격: 쇼핑몰 공개 API를 쓸 수 없어 시연용으로 임시로 채운 값이에요.',
+                  key: Key('exampleNotice'),
+                  style: TextStyle(color: _amber, fontSize: 12),
+                ),
               if (history.isNotEmpty) ...[
                 const SizedBox(height: 24),
                 SectionTitle('전체 기록 ${history.length}건'),
@@ -1267,12 +1320,18 @@ class SectionTitle extends StatelessWidget {
   }
 }
 
-/// 상세 화면 위쪽 요약: 지금 가장 싼 곳과 아낄 수 있는 금액.
-class LowestSummary extends StatelessWidget {
-  const LowestSummary({super.key, required this.prices});
+/// 상세 화면 맨 위: 내가 산 가격과, 지금 더 싸게 살 수 있는지.
+class PurchaseSummary extends StatelessWidget {
+  const PurchaseSummary({
+    super.key,
+    required this.purchase,
+    required this.prices,
+  });
 
-  /// 가격 오름차순으로 정렬된 판매처별 현재 가격.
-  final List<PriceRecord> prices;
+  final PriceRecord? purchase;
+
+  /// 싼 순서로 정렬된 판매처별 가격(내 기록 + 예시).
+  final List<ShopPrice> prices;
 
   @override
   Widget build(BuildContext context) {
@@ -1281,18 +1340,20 @@ class LowestSummary extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: _teal.withValues(alpha: 0.25)),
     );
-    if (prices.isEmpty) {
+    final mine = purchase;
+    if (mine == null) {
       return Container(
-        key: const Key('lowestSummary'),
+        key: const Key('purchaseSummary'),
         padding: const EdgeInsets.all(16),
         decoration: decoration,
         child: const Row(
           children: [
-            Icon(Icons.lightbulb_outline, color: _teal),
+            Icon(Icons.shopping_bag_outlined, color: _teal),
             SizedBox(width: 10),
             Expanded(
               child: Text(
-                '판매처별 가격을 기록하면 가장 싼 곳을 알려드려요.',
+                '가격을 기록할 때 "내가 산 가격이에요"를 체크하면, '
+                '판매처별 가격과 비교해 드려요.',
                 style: TextStyle(color: _tealDark),
               ),
             ),
@@ -1300,17 +1361,17 @@ class LowestSummary extends StatelessWidget {
         ),
       );
     }
-    final low = prices.first;
-    final saving = prices.last.price - low.price;
+    final low = prices.isEmpty ? null : prices.first;
+    final gap = low == null ? 0 : mine.price - low.price;
     return Container(
-      key: const Key('lowestSummary'),
+      key: const Key('purchaseSummary'),
       padding: const EdgeInsets.all(16),
       decoration: decoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            '지금 가장 싼 곳',
+            '내가 산 가격',
             style: TextStyle(
               color: _tealDark,
               fontSize: 12,
@@ -1324,16 +1385,16 @@ class LowestSummary extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  low.shop,
+                  '${mine.shop} · ${mine.date}',
                   style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
                     color: _ink,
                   ),
                 ),
               ),
               Text(
-                formatWon(low.price),
+                formatWon(mine.price),
                 style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
@@ -1342,13 +1403,19 @@ class LowestSummary extends StatelessWidget {
               ),
             ],
           ),
-          if (saving > 0) ...[
-            const SizedBox(height: 6),
-            Text(
-              '판매처 ${prices.length}곳 중 가장 비싼 곳보다 ${formatWon(saving)} 저렴해요',
-              style: const TextStyle(color: _tealDark, fontSize: 13),
+          const SizedBox(height: 6),
+          Text(
+            gap > 0
+                ? '지금 ${low!.shop}${low.isExample ? '(예시)' : ''}에서 '
+                      '${formatWon(gap)} 더 싸게 살 수 있어요'
+                : '다른 판매처보다 싸게 샀어요',
+            key: const Key('purchaseVerdict'),
+            style: TextStyle(
+              color: gap > 0 ? Colors.red.shade400 : _tealDark,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
             ),
-          ],
+          ),
         ],
       ),
     );
@@ -1358,23 +1425,27 @@ class LowestSummary extends StatelessWidget {
 class ShopTile extends StatelessWidget {
   const ShopTile({
     super.key,
-    required this.record,
+    required this.item,
     required this.isLowest,
     required this.onGo,
     this.diff = 0,
+    this.purchasePrice,
   });
 
-  final PriceRecord record;
+  final ShopPrice item;
   final bool isLowest;
   final VoidCallback onGo;
 
-  /// 최저가보다 얼마나 비싼지(원).
+  /// 최저가보다 얼마나 비싼지(원). 산 가격이 없을 때 보여 준다.
   final int diff;
+
+  /// 내가 산 가격. 있으면 이 가격과 비교한다.
+  final int? purchasePrice;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      key: Key('shop_${record.shop}'),
+      key: Key('shop_${item.shop}'),
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -1395,7 +1466,7 @@ class ShopTile extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        record.shop,
+                        item.shop,
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -1420,6 +1491,14 @@ class ShopTile extends StatelessWidget {
                         ),
                       ),
                     ],
+                    if (item.isExample) ...[
+                      const SizedBox(width: 6),
+                      const SmallTag('예시', color: _amber),
+                    ],
+                    if (item.purchased) ...[
+                      const SizedBox(width: 6),
+                      const SmallTag('구매'),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 2),
@@ -1428,40 +1507,54 @@ class ShopTile extends StatelessWidget {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      formatWon(record.price),
+                      formatWon(item.price),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                         color: isLowest ? _tealDark : _ink,
                       ),
                     ),
-                    if (diff > 0) ...[
+                    if (_compare() case (final text, final color)) ...[
                       const SizedBox(width: 6),
-                      Text(
-                        '+${formatWon(diff)}',
-                        style: TextStyle(
-                          color: Colors.red.shade400,
-                          fontSize: 12,
+                      Flexible(
+                        child: Text(
+                          text,
+                          style: TextStyle(color: color, fontSize: 12),
                         ),
                       ),
                     ],
                   ],
                 ),
                 Text(
-                  '${record.date} 기록',
+                  item.date == null ? '예시 가격' : '${item.date} 기록',
                   style: const TextStyle(color: Colors.black45, fontSize: 12),
                 ),
               ],
             ),
           ),
           FilledButton.tonal(
-            key: Key('go_${record.shop}'),
+            key: Key('go_${item.shop}'),
             onPressed: onGo,
             child: const Text('바로가기'),
           ),
         ],
       ),
     );
+  }
+}
+
+extension on ShopTile {
+  /// 가격 옆에 붙는 비교 문구. 산 가격이 있으면 산 가격과, 없으면 최저가와 비교한다.
+  (String, Color)? _compare() {
+    final mine = purchasePrice;
+    if (mine == null) {
+      return diff > 0 ? ('+${formatWon(diff)}', Colors.red.shade400) : null;
+    }
+    if (item.purchased && item.price == mine) return null;
+    final d = item.price - mine;
+    if (d < 0) return ('${formatWon(-d)} 더 싸요', _tealDark);
+    if (d > 0) return ('${formatWon(d)} 더 비싸요', Colors.red.shade400);
+    return ('산 가격과 같아요', _muted);
   }
 }
 
@@ -1688,142 +1781,6 @@ class SmallTag extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.bold,
         ),
-      ),
-    );
-  }
-}
-
-/// 내가 산 가격과 다른 판매처 가격을 나란히 비교한다.
-class MarketCompare extends StatelessWidget {
-  const MarketCompare({
-    super.key,
-    required this.product,
-    required this.source,
-    required this.onGo,
-  });
-
-  final Product product;
-  final PriceSource source;
-  final void Function(String shop) onGo;
-
-  @override
-  Widget build(BuildContext context) {
-    final market = source.pricesFor(product);
-    final mine = product.lastPurchase();
-    final title = Row(
-      children: [
-        const Text(
-          '다른 판매처 가격',
-          style: TextStyle(fontWeight: FontWeight.bold, color: _ink),
-        ),
-        if (source.isExample) ...[
-          const SizedBox(width: 6),
-          const SmallTag('예시', color: Color(0xFFB45309)),
-        ],
-      ],
-    );
-
-    if (market.isEmpty) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          title,
-          const SizedBox(height: 8),
-          const Text(
-            '가격을 하나 기록하면 다른 판매처 가격과 비교해 드려요.',
-            key: Key('marketEmpty'),
-            style: TextStyle(color: _muted, fontSize: 13),
-          ),
-        ],
-      );
-    }
-
-    final cheaper = mine == null
-        ? 0
-        : market.where((m) => m.price < mine.price).length;
-    return Column(
-      key: const Key('marketCompare'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        title,
-        const SizedBox(height: 4),
-        Text(
-          mine == null
-              ? '가격을 기록할 때 "내가 산 가격이에요"를 체크하면 비교해 드려요.'
-              : '내가 산 가격 ${formatWon(mine.price)} (${mine.shop}, ${mine.date}) 기준 · '
-                    '${cheaper == 0 ? '더 싼 곳이 없어요' : '더 싼 곳 $cheaper곳'}',
-          key: const Key('marketBase'),
-          style: const TextStyle(color: _muted, fontSize: 13),
-        ),
-        const SizedBox(height: 8),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: _line),
-          ),
-          child: Column(
-            children: [
-              for (var i = 0; i < market.length; i++) ...[
-                if (i > 0) const Divider(height: 1, color: _line),
-                _row(market[i], mine),
-              ],
-            ],
-          ),
-        ),
-        if (source.isExample)
-          const Padding(
-            padding: EdgeInsets.only(top: 6),
-            child: Text(
-              '쇼핑몰 공개 API를 쓸 수 없어 시연용으로 임시로 채운 가격이에요.',
-              key: Key('exampleNotice'),
-              style: TextStyle(color: Color(0xFFB45309), fontSize: 12),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _row(MarketPrice m, PriceRecord? mine) {
-    final diff = mine == null ? 0 : m.price - mine.price;
-    final (label, color) = mine == null
-        ? ('', _muted)
-        : diff < 0
-        ? ('${formatWon(-diff)} 더 싸요', _tealDark)
-        : diff > 0
-        ? ('${formatWon(diff)} 더 비싸요', Colors.red.shade400)
-        : ('산 가격과 같아요', _muted);
-    return Padding(
-      key: Key('market_${m.shop}'),
-      padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  m.shop,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                if (label.isNotEmpty)
-                  Text(label, style: TextStyle(color: color, fontSize: 12)),
-              ],
-            ),
-          ),
-          Text(
-            formatWon(m.price),
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              color: diff < 0 ? _tealDark : _ink,
-            ),
-          ),
-          TextButton(
-            key: Key('marketGo_${m.shop}'),
-            onPressed: () => onGo(m.shop),
-            child: const Text('보기'),
-          ),
-        ],
       ),
     );
   }

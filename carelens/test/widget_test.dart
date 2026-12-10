@@ -139,21 +139,36 @@ void main() {
     await addPrice(tester, '쿠팡', '24,500');
     await addPrice(tester, '올리브영', '22900');
 
+    // 내 기록(쿠팡 24,500 · 올리브영 22,900)과 기록하지 않은 판매처의 예시 가격을
+    // 합친 목록에서 가장 싼 곳이 최저가가 된다.
     expect(find.text('최저가'), findsOneWidget);
     expect(find.text('22,900원'), findsWidgets);
+    expect(find.byKey(const Key('exampleNotice')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('go_쿠팡')));
     expect(opened.last.host, 'www.coupang.com');
 
+    final product = Product(
+      id: 0,
+      name: '수딩 크림',
+      category: '화장품',
+      records: const [
+        PriceRecord(shop: '쿠팡', price: 24500, date: '2000-01-01'),
+        PriceRecord(shop: '올리브영', price: 22900, date: '2000-01-01'),
+      ],
+    );
+    final lowest = mergedPrices(product, const ExamplePriceSource()).first;
     await tester.tap(goLowest);
-    expect(opened.last.host, 'www.oliveyoung.co.kr');
-    expect(opened.last.queryParameters['query'], '수딩 크림');
+    expect(opened.last, shopUrl(lowest.shop, '수딩 크림'));
 
-    // 목록으로 돌아오면 최저가와 판매처가 카드에 보인다.
+    // 목록으로 돌아오면 같은 최저가와 판매처가 카드에 보인다.
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.textContaining('22,900원'), findsOneWidget);
-    expect(find.textContaining('올리브영'), findsOneWidget);
+    expect(
+      find.textContaining('최저 ${formatWon(lowest.price)}'),
+      findsOneWidget,
+    );
+    expect(find.textContaining(lowest.shop), findsOneWidget);
   });
 
   testWidgets('직접 입력 판매처는 이름이 필요하고 네이버 검색으로 연결', (tester) async {
@@ -221,7 +236,14 @@ void main() {
     await tester.tap(find.byKey(const Key('deleteRecord_1')));
     await tester.pumpAndSettle();
     expect(store.products.single.records.length, 1);
-    expect(find.byKey(const Key('shop_올리브영')), findsNothing);
+    // 올리브영 줄은 내 기록 대신 예시 가격으로 바뀐다.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('shop_올리브영')),
+        matching: find.text('예시'),
+      ),
+      findsOneWidget,
+    );
     expect(store.products.single.lowest()!.shop, '쿠팡');
 
     await tester.tap(find.text('되돌리기'));
@@ -319,12 +341,12 @@ void main() {
     expect(old.purchased, isFalse);
   });
 
-  testWidgets('내가 산 가격과 다른 판매처 예시 가격 비교', (tester) async {
+  testWidgets('맨 위에 내가 산 가격, 판매처별 가격은 내 기록과 예시를 합쳐 비교', (tester) async {
     final (store, opened) = await pumpApp(tester);
     await addProduct(tester, '수딩 크림', '화장품');
     await tester.tap(find.text('수딩 크림'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('marketEmpty')), findsOneWidget);
+    expect(find.textContaining('"내가 산 가격이에요"를 체크하면'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('addPriceButton')));
     await tester.pumpAndSettle();
@@ -336,26 +358,49 @@ void main() {
 
     final p = store.products.single;
     expect(p.lastPurchase()!.price, 24500);
-    final market = const ExamplePriceSource().pricesFor(p);
-    final cheaper = market.where((m) => m.price < 24500).length;
-    expect(find.textContaining('내가 산 가격 24,500원 (쿠팡,'), findsOneWidget);
+    final summary = find.byKey(const Key('purchaseSummary'));
     expect(
-      find.textContaining(cheaper == 0 ? '더 싼 곳이 없어요' : '더 싼 곳 $cheaper곳'),
+      find.descendant(of: summary, matching: find.text('내가 산 가격')),
       findsOneWidget,
     );
-    expect(find.byKey(const Key('exampleNotice')), findsOneWidget);
-    expect(find.text('구매'), findsOneWidget);
+    expect(
+      find.descendant(of: summary, matching: find.text('24,500원')),
+      findsOneWidget,
+    );
 
-    final first = market.first;
-    final diff = first.price - 24500;
-    if (diff != 0) {
+    final merged = mergedPrices(p, const ExamplePriceSource());
+    // 쿠팡은 내 기록, 나머지 판매처는 예시 가격.
+    expect(merged.length, shopNames.length);
+    expect(merged.where((m) => !m.isExample).single.shop, '쿠팡');
+    expect(find.text('구매'), findsWidgets);
+
+    final low = merged.first;
+    final verdict = tester.widget<Text>(
+      find.byKey(const Key('purchaseVerdict')),
+    );
+    expect(
+      verdict.data,
+      low.price < 24500
+          ? contains('${formatWon(24500 - low.price)} 더 싸게 살 수 있어요')
+          : '다른 판매처보다 싸게 샀어요',
+    );
+    for (final m in merged.where((m) => m.isExample)) {
+      final d = m.price - 24500;
+      final text = d < 0
+          ? '${formatWon(-d)} 더 싸요'
+          : d > 0
+          ? '${formatWon(d)} 더 비싸요'
+          : '산 가격과 같아요';
       expect(
-        find.text('${formatWon(diff.abs())} 더 ${diff < 0 ? '싸요' : '비싸요'}'),
-        findsWidgets,
+        find.descendant(
+          of: find.byKey(Key('shop_${m.shop}')),
+          matching: find.text(text),
+        ),
+        findsOneWidget,
       );
     }
-    await tester.tap(find.byKey(Key('marketGo_${first.shop}')));
-    expect(opened.last, shopUrl(first.shop, '수딩 크림'));
+    await tester.tap(find.byKey(Key('go_${low.shop}')));
+    expect(opened.last, shopUrl(low.shop, '수딩 크림'));
   });
 
   test('저장한 데이터를 다시 불러온다', () async {
