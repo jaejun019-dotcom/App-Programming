@@ -23,8 +23,26 @@ typedef UrlLauncher = Future<bool> Function(Uri uri);
 Future<bool> defaultLauncher(Uri uri) =>
     launchUrl(uri, mode: LaunchMode.externalApplication);
 
+/// 발표 시연 제품. 이름에 '수딩크림'(띄어쓰기 무시)이 들어가면, 올리브영은 직접 확인한
+/// 실제 판매가와 상품 페이지를 쓰고 나머지 판매처는 정해 둔 예시 가격을 쓴다.
+const demoKeyword = '수딩크림';
+const demoCheckedShop = '올리브영';
+const demoCheckedPrice = 25600;
+const demoCheckedDate = '2026-12-10';
+const demoProductUrl =
+    'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do'
+    '?goodsNo=A000000255752';
+const demoExamplePrices = {'쿠팡': 27900, '네이버 쇼핑': 26400, 'iHerb': 28900};
+
+bool isDemoProduct(String name) =>
+    name.replaceAll(RegExp(r'\s'), '').contains(demoKeyword);
+
 /// 판매처별 검색 주소. 직접 입력한 판매처는 네이버 검색으로 연결한다.
+/// 시연 제품의 올리브영은 검색 대신 상품 페이지를 바로 연다.
 Uri shopUrl(String shop, String name) {
+  if (shop == demoCheckedShop && isDemoProduct(name)) {
+    return Uri.parse(demoProductUrl);
+  }
   final q = Uri.encodeComponent(name);
   switch (shop) {
     case '쿠팡':
@@ -168,10 +186,17 @@ class Product {
 
 /// 다른 판매처 가격 한 건.
 class MarketPrice {
-  const MarketPrice({required this.shop, required this.price});
+  const MarketPrice({
+    required this.shop,
+    required this.price,
+    this.checkedDate,
+  });
 
   final String shop;
   final int price;
+
+  /// 사람이 쇼핑몰에서 직접 확인한 가격이면 그 날짜. 예시 가격이면 null.
+  final String? checkedDate;
 }
 
 /// 다른 판매처 가격을 알려 주는 곳.
@@ -207,6 +232,17 @@ class ExamplePriceSource extends PriceSource {
   @override
   List<MarketPrice> pricesFor(Product product) {
     if (product.records.isEmpty) return const [];
+    if (isDemoProduct(product.name)) {
+      return [
+        const MarketPrice(
+          shop: demoCheckedShop,
+          price: demoCheckedPrice,
+          checkedDate: demoCheckedDate,
+        ),
+        for (final e in demoExamplePrices.entries)
+          MarketPrice(shop: e.key, price: e.value),
+      ]..sort((a, b) => a.price.compareTo(b.price));
+    }
     final base = product.records.first.price;
     return [
       for (final shop in shopNames)
@@ -230,6 +266,7 @@ class ShopPrice {
     this.date,
     this.isExample = false,
     this.purchased = false,
+    this.checkedDate,
   });
 
   final String shop;
@@ -237,6 +274,9 @@ class ShopPrice {
   final String? date;
   final bool isExample;
   final bool purchased;
+
+  /// 쇼핑몰에서 직접 확인한 가격이면 확인한 날짜.
+  final String? checkedDate;
 }
 
 /// 내 기록(판매처별 현재 가격)에, 기록하지 않은 판매처의 예시 가격을 더해 싼 순서로 돌려준다.
@@ -256,7 +296,12 @@ List<ShopPrice> mergedPrices(Product product, PriceSource source) {
     ...mine,
     for (final m in source.pricesFor(product))
       if (!recorded.contains(m.shop))
-        ShopPrice(shop: m.shop, price: m.price, isExample: source.isExample),
+        ShopPrice(
+          shop: m.shop,
+          price: m.price,
+          isExample: source.isExample && m.checkedDate == null,
+          checkedDate: m.checkedDate,
+        ),
   ];
   // List.sort는 안정 정렬이 아니므로 동률일 때 순서를 직접 정한다.
   final order = {for (var i = 0; i < all.length; i++) all[i]: i};
@@ -1502,6 +1547,10 @@ class ShopTile extends StatelessWidget {
                       const SizedBox(width: 6),
                       const SmallTag('예시', color: _amber),
                     ],
+                    if (item.checkedDate != null) ...[
+                      const SizedBox(width: 6),
+                      const SmallTag('판매가 확인'),
+                    ],
                     if (item.purchased) ...[
                       const SizedBox(width: 6),
                       const SmallTag('구매'),
@@ -1533,7 +1582,11 @@ class ShopTile extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  item.date == null ? '예시 가격' : '${item.date} 기록',
+                  item.date != null
+                      ? '${item.date} 기록'
+                      : item.checkedDate != null
+                      ? '${item.checkedDate} 쇼핑몰에서 확인한 가격'
+                      : '예시 가격',
                   style: const TextStyle(color: Colors.black45, fontSize: 12),
                 ),
               ],

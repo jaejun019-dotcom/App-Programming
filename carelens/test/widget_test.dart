@@ -225,8 +225,8 @@ void main() {
 
   testWidgets('가격 기록 삭제와 되돌리기', (tester) async {
     final (store, _) = await pumpApp(tester);
-    await addProduct(tester, '수딩 크림', '화장품');
-    await tester.tap(find.text('수딩 크림'));
+    await addProduct(tester, '진정 토너', '화장품');
+    await tester.tap(find.text('진정 토너'));
     await tester.pumpAndSettle();
     await addPrice(tester, '쿠팡', '24500');
     await addPrice(tester, '올리브영', '22900');
@@ -307,7 +307,7 @@ void main() {
   test('예시 가격: 항상 같은 값, 기준가 ±12%, 100원 단위', () {
     final p = Product(
       id: 1,
-      name: '수딩 크림',
+      name: '진정 토너',
       category: '화장품',
       records: [
         const PriceRecord(shop: '쿠팡', price: 24500, date: '2026-12-01'),
@@ -324,10 +324,9 @@ void main() {
     }
     expect(src.pricesFor(Product(id: 2, name: 'x', category: '화장품')), isEmpty);
 
-    // 발표 시연 숫자를 고정한다 (웹과 앱에서 같은 값이어야 함).
-    final demo = {for (final m in a) m.shop: m.price};
-    expect(demo['네이버 쇼핑'], 23800);
-    expect(demo['iHerb'], 24700);
+    // 웹과 앱에서 같은 값이 나와야 한다 (2^53을 넘는 계산이 없어야 함).
+    final fixed = {for (final m in a) m.shop: m.price};
+    expect(fixed['네이버 쇼핑'], 27200);
   });
 
   test('구매 표시는 저장되고, 예전 데이터는 구매 아님으로 읽는다', () {
@@ -348,8 +347,8 @@ void main() {
 
   testWidgets('맨 위에 내가 산 가격, 판매처별 가격은 내 기록과 예시를 합쳐 비교', (tester) async {
     final (store, opened) = await pumpApp(tester);
-    await addProduct(tester, '수딩 크림', '화장품');
-    await tester.tap(find.text('수딩 크림'));
+    await addProduct(tester, '진정 토너', '화장품');
+    await tester.tap(find.text('진정 토너'));
     await tester.pumpAndSettle();
     expect(find.textContaining('"내가 산 가격이에요"를 체크하면'), findsOneWidget);
 
@@ -405,7 +404,7 @@ void main() {
       );
     }
     await tester.tap(find.byKey(Key('go_${low.shop}')));
-    expect(opened.last, shopUrl(low.shop, '수딩 크림'));
+    expect(opened.last, shopUrl(low.shop, '진정 토너'));
   });
 
   test('연습 때 쓰던 예전 저장 데이터는 보이지 않고 지워진다', () async {
@@ -419,15 +418,15 @@ void main() {
     expect(prefs.containsKey('carelens_mvp_v1'), isFalse);
   });
 
-  testWidgets('발표 시연: 쿠팡 24,500원(산 가격) 하나만 기록', (tester) async {
+  testWidgets('발표 시연: 닥터지 수딩 크림, 쿠팡 27,900원(산 가격) 하나만 기록', (tester) async {
     final (_, opened) = await pumpApp(tester);
-    await addProduct(tester, '수딩 크림', '화장품');
-    await tester.tap(find.text('수딩 크림'));
+    await addProduct(tester, '닥터지 수딩 크림', '화장품');
+    await tester.tap(find.text('닥터지 수딩 크림'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('addPriceButton')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('priceField')), '24500');
+    await tester.enterText(find.byKey(const Key('priceField')), '27900');
     await tester.tap(find.byKey(const Key('purchasedCheck')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('savePrice')));
@@ -437,29 +436,35 @@ void main() {
     final verdict = tester.widget<Text>(
       find.byKey(const Key('purchaseVerdict')),
     );
-    expect(verdict.data, '지금 올리브영(예시)에서 2,000원 더 싸게 살 수 있어요');
-    // (2) 올리브영에 최저가 배지
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('shop_올리브영')),
-        matching: find.text('최저가'),
-      ),
-      findsOneWidget,
+    expect(verdict.data, '지금 올리브영에서 2,300원 더 싸게 살 수 있어요');
+    // (2) 올리브영: 직접 확인한 판매가 25,600원, 최저가
+    Finder inOliveYoung(String text) => find.descendant(
+      of: find.byKey(const Key('shop_올리브영')),
+      matching: find.text(text),
     );
-    // 올리브영은 기록하지 않았으므로 예시 가격 22,500원으로 표시된다
-    for (final label in ['예시', '22,500원']) {
+    expect(inOliveYoung('최저가'), findsOneWidget);
+    expect(inOliveYoung('판매가 확인'), findsOneWidget);
+    expect(inOliveYoung('25,600원'), findsOneWidget);
+    expect(inOliveYoung('예시'), findsNothing);
+    // 나머지는 예시 가격
+    for (final (shop, price) in [('네이버 쇼핑', '26,400원'), ('iHerb', '28,900원')]) {
       expect(
         find.descendant(
-          of: find.byKey(const Key('shop_올리브영')),
-          matching: find.text(label),
+          of: find.byKey(Key('shop_$shop')),
+          matching: find.text(price),
         ),
         findsOneWidget,
       );
     }
-    // (3) 바로가기가 올리브영 검색을 연다
+    // (3) 바로가기가 올리브영 상품 페이지를 연다
     await tester.tap(find.byKey(const Key('goLowestButton')));
-    expect(opened.last.host, 'www.oliveyoung.co.kr');
-    expect(opened.last.queryParameters['query'], '수딩 크림');
+    expect(opened.last.toString(), demoProductUrl);
+  });
+
+  test('시연 제품만 올리브영 상품 페이지로 연결된다', () {
+    expect(shopUrl('올리브영', '닥터지 수딩크림').toString(), demoProductUrl);
+    expect(shopUrl('쿠팡', '닥터지 수딩 크림').host, 'www.coupang.com');
+    expect(shopUrl('올리브영', '진정 토너').path, '/store/search/getSearchMain.do');
   });
 
   test('저장한 데이터를 다시 불러온다', () async {
