@@ -408,6 +408,17 @@ void main() {
     expect(opened.last, shopUrl(low.shop, '수딩 크림'));
   });
 
+  test('연습 때 쓰던 예전 저장 데이터는 보이지 않고 지워진다', () async {
+    SharedPreferences.setMockInitialValues({
+      'carelens_mvp_v1': '{"products":[{"id":1,"name":"연습 제품","category":"화장품","records":[]}],"nextId":2}',
+    });
+    final store = ProductStore();
+    await store.load();
+    expect(store.products, isEmpty);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.containsKey('carelens_mvp_v1'), isFalse);
+  });
+
   test('저장한 데이터를 다시 불러온다', () async {
     SharedPreferences.setMockInitialValues({});
     final a = ProductStore();

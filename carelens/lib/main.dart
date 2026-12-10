@@ -9,7 +9,10 @@ import 'package:url_launcher/url_launcher.dart';
 /// 핵심 가치: 제품을 한눈에 모아 보고 → 가격을 직접 기록해 확인한 뒤 → 쇼핑몰로 바로가기.
 /// 로그인·서버·크롤링 없이 기기에만 저장한다.
 
-const storageKey = 'carelens_mvp_v1';
+const storageKey = 'carelens_v2';
+
+/// 개발·연습 중에 쓰던 저장 위치. 최종 버전에서는 읽지 않고 지운다.
+const legacyStorageKeys = ['carelens_mvp_v1'];
 const shopNames = ['쿠팡', '올리브영', '네이버 쇼핑', 'iHerb'];
 const customShopLabel = '직접 입력';
 const categories = ['화장품', '영양제'];
@@ -277,6 +280,9 @@ class ProductStore extends ChangeNotifier {
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      for (final old in legacyStorageKeys) {
+        if (prefs.containsKey(old)) await prefs.remove(old);
+      }
       final raw = prefs.getString(storageKey);
       if (raw == null) return;
       final data = jsonDecode(raw) as Map<String, dynamic>;
